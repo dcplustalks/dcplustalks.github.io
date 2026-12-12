@@ -29,6 +29,13 @@ test('duplicate ids, invalid dates, unknown field names and reversed intervals p
   assert.throws(() => validateTalk(base, new Set([base.id])));
 });
 
+test('a speaker homepage must be a public HTTPS link; a speaker biography is plain text', () => {
+  assert.doesNotThrow(() => validateTalk({...base, speaker_url:'https://example.org/~speaker', bio:'Works on consensus.\n\nSecond paragraph.'}));
+  for (const url of ['http://example.org/', 'javascript:alert(1)', 'people/speaker.html']) {
+    assert.throws(() => validateTalk({...base, speaker_url:url}), /speaker_url/);
+  }
+});
+
 test('public and repository materials resolve; unsuitable schemes and cross-origin paths fail', () => {
   assert.equal(resourceURL('https://example.org/video', 'recording'), 'https://example.org/video');
   assert.match(resourceURL('materials/talk.pdf', 'slides'), /\/materials\/talk\.pdf$/);

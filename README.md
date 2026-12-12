@@ -24,14 +24,16 @@ Ask the speaker in advance whether you may record the talk and which materials y
     "title": "Replace with the confirmed title",
     "speaker": "Speaker name",
     "affiliation": "University or institute",
+    "speaker_url": "https://example.org/speaker-homepage",
     "start": "2027-01-20T14:00:00-06:00",
     "end": "2027-01-20T15:00:00-06:00",
-    "abstract": "Paste the speaker’s abstract here."
+    "abstract": "Paste the speaker’s abstract here.",
+    "bio": "One or two sentences about the speaker."
   }
 ]
 ```
 
-`id`, `title`, `speaker` and `start` are required. An `end` later than `start` keeps the talk on the upcoming schedule through the session. With just a start time, the talk moves into the archive at that instant. To enter a historical talk, use its actual past date. The homepage, schedule, calendar, archive, talk pages and RSS announcements all use the same file.
+`id`, `title`, `speaker` and `start` are required. On the talk page, `speaker_url` (a public HTTPS address) links the speaker’s name, and `bio` appears under **About the speaker**. Delete either line if you don’t have it. To split an abstract or bio into paragraphs, put `\n\n` between them. An `end` later than `start` keeps the talk on the upcoming schedule through the session. With just a start time, the talk moves into the archive at that instant. To enter a historical talk, use its actual past date. The homepage, schedule, calendar, archive, talk pages and RSS announcements all use the same file.
 
 ## Zoom, calendar, slides and recordings
 
@@ -54,6 +56,7 @@ For a local slide deck, upload it with GitHub’s **Add file → Upload files** 
 | Audience instructions and the series recording channel | [Audience guide](instructions-audience.html) |
 | Speaker guidance | [Speaker guide](instructions-speakers.html) |
 | Destination for talk suggestions | [Suggestion page](suggest-talk.html) |
+| Link previews in chat apps and social media | The `og:` tags in each page’s `<head>` and the image `assets/social-card.jpg`. The image address is absolute, so update it if the site moves to another domain. |
 
 The legacy Google Form and `@DSSeminars` YouTube channel both returned HTTP 404 during migration. Their original addresses are preserved alongside organizer contact options. Once an organizer supplies a replacement, update the corresponding page above, open the destination while signed out, and update its availability note. [Original form](https://docs.google.com/forms/d/e/1FAIpQLSeLefYUA6gcB1DFDhkkFSoitjHY0LnfzS9EN3POqUARfpvCbw/viewform?usp=dialog) · [Original channel](https://www.youtube.com/@DSSeminars)
 

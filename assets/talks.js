@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const talkFields = new Set(['id', 'title', 'speaker', 'start', 'end', 'affiliation', 'abstract', 'zoom', 'slides', 'recording', 'calendar']);
+  const talkFields = new Set(['id', 'title', 'speaker', 'start', 'end', 'affiliation', 'speaker_url', 'bio', 'abstract', 'zoom', 'slides', 'recording', 'calendar']);
   const resourceLabels = {zoom: 'Join on Zoom', slides: 'Slides', recording: 'Recording', calendar: 'Event page'};
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const timeOptions = {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'};
@@ -44,7 +44,7 @@
     const start = zonedInstant(talk.start);
     if (!Number.isFinite(start)) throw Error('Invalid start or missing timezone');
     if (talk.end && !(zonedInstant(talk.end) > start)) throw Error('End must follow start and include a timezone');
-    for (const key of Object.keys(resourceLabels)) {
+    for (const key of [...Object.keys(resourceLabels), 'speaker_url']) {
       if (talk[key] && !resourceURL(talk[key], key)) throw Error('Invalid ' + key + ' link');
     }
     ids.add(talk.id);
@@ -163,8 +163,16 @@
     return time;
   }
 
-  function abstractParagraphs(talk) {
-    return talk.abstract.split(/\n\s*\n/).map(paragraph => el('p', paragraph));
+  function paragraphs(text) {
+    return text.split(/\n\s*\n/).map(paragraph => el('p', paragraph));
+  }
+
+  // "Speaker · Affiliation"; on the talk page the name links to the speaker's homepage when one is given.
+  function speakerLine(talk, linked = false) {
+    const line = el('p', '', 'talk-speaker');
+    line.append(linked && talk.speaker_url ? link(talk.speaker, resourceURL(talk.speaker_url, 'speaker_url')) : talk.speaker);
+    if (talk.affiliation) line.append(' · ' + talk.affiliation);
+    return line;
   }
 
   // Returns the resource links and, for talks still to come, the add-to-calendar links.
@@ -192,10 +200,10 @@
 
   function renderCard(talk, {past = false, heading = 'h3'} = {}) {
     const card = el('article', '', 'talk-card');
-    card.append(timeRange(talk), talkHeading(talk, heading), el('p', byline(talk), 'talk-speaker'));
+    card.append(timeRange(talk), talkHeading(talk, heading), speakerLine(talk));
     if (talk.abstract) {
       const details = el('details', '', 'talk-abstract');
-      details.append(el('summary', 'Abstract'), ...abstractParagraphs(talk));
+      details.append(el('summary', 'Abstract'), ...paragraphs(talk.abstract));
       card.append(details);
     }
     card.append(...talkActions(talk, past));
@@ -214,19 +222,30 @@
     }
     actions.append(details);
     hero.classList.add('featured-talk');
+    // First-time visitors still learn what the series is while a talk replaces the introduction.
+    const series = el('p', 'DC Plus Talks is an online seminar series on distributed computing and related areas, bringing research talks to a global audience.', 'hero-series');
     hero.replaceChildren(label, talkHeading(talk, 'h1'), el('p', byline(talk), 'hero-desc'),
-      timeRange(talk, 'featured-time'), actions);
+      timeRange(talk, 'featured-time'), actions, series);
   }
 
+  // The hero features the next talk, so the schedule beside it lists the talks after that one.
   function showHomeSchedule(container, talks) {
     showFeatured(talks[0]);
-    const list = el('ul', '', 'upcoming-list');
-    for (const talk of talks.slice(0, 3)) {
-      const row = el('li');
-      row.append(timeRange(talk), talkHeading(talk, 'h3'), el('p', byline(talk), 'talk-speaker'));
-      list.append(row);
+    const heading = document.querySelector('.schedule-heading .section-title');
+    if (heading) heading.textContent = 'Later talks';
+    const later = talks.slice(1, 4);
+    if (later.length) {
+      const list = el('ul', '', 'upcoming-list');
+      for (const talk of later) {
+        const row = el('li');
+        row.append(timeRange(talk), talkHeading(talk, 'h3'), speakerLine(talk));
+        list.append(row);
+      }
+      container.append(list);
+    } else {
+      container.append(el('p', 'Further talks will be listed here once they are confirmed.', 'schedule-note'));
     }
-    container.append(list, link('Full schedule', 'next-talk.html', 'full-schedule'));
+    container.append(link('Full schedule', 'next-talk.html', 'full-schedule'));
   }
 
   function showDetail(container, talk, loaded, now) {
@@ -242,10 +261,11 @@
       title.textContent = talk.title;
       const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const note = el('p', 'Shown in your time zone' + (zone ? ' (' + zone.replace(/_/g, ' ') + ')' : '') + '.', 'time-note');
-      title.after(el('p', byline(talk), 'talk-speaker'), timeRange(talk), note);
+      title.after(speakerLine(talk, true), timeRange(talk), note);
       const past = Date.parse(talk.end || talk.start) <= now;
       container.replaceChildren(...talkActions(talk, past, true));
-      if (talk.abstract) container.append(el('h2', 'Abstract'), ...abstractParagraphs(talk));
+      if (talk.abstract) container.append(el('h2', 'Abstract'), ...paragraphs(talk.abstract));
+      if (talk.bio) container.append(el('h2', 'About the speaker'), ...paragraphs(talk.bio));
     }
     document.title = title.textContent + ' · DC Plus Talks';
   }

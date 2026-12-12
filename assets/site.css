@@ -1,3 +1,8 @@
+/* Baskervville by ANRT, SIL Open Font License 1.1 (see fonts/OFL.txt). Variable weight 400–700; latin-ext downloads only when a page uses those characters. */
+@font-face {font-family: "Baskervville"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/baskervville-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: "Baskervville"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/baskervville-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face {font-family: "Baskervville"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("fonts/baskervville-italic-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: "Baskervville"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("fonts/baskervville-italic-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
 :root {
   color-scheme: light;
   --paper: #fcfbf8;
@@ -13,7 +18,7 @@
   --focus: #a14d23;
   --hero: #122534;
   --display: "Baskervville", "Baskerville", "Iowan Old Style", Georgia, serif;
-  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -21,14 +26,17 @@
   --surface: #1b2a33;
   --ink: #edf1ea;
   --muted: #b4c3c7;
-  --line: #3b4d56;
+  --line: #455963;
   --tint: #202f36;
   --link: #9ed5d6;
   --active: #b2d9d3;
   --on-active: #18323b;
   --accent: #efab80;
   --focus: #f5b58b;
+  /* Lighter than --paper so the hero band and the logo tile stand out from the page. */
+  --hero: #1b3244;
 }
+:root[data-theme="dark"] .monogram {box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16);}
 * {box-sizing: border-box;}
 [hidden] {display: none !important;}
 html {scroll-padding-top: 1.25rem;}
@@ -76,7 +84,8 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .button-solid {color: var(--on-active); background: var(--active); border-color: var(--active);}
 .button-quiet {color: var(--link); background: var(--surface); border-color: var(--line);}
 .button-quiet:hover {background: var(--tint);}
-.hero-art {width: 109%; max-width: none; height: auto; display: block; justify-self: center; pointer-events: none; mask-image: linear-gradient(to right,transparent,black 7%,black 96%,transparent);}
+/* lighten: the artwork's own navy backdrop takes on whatever hero color is behind it, including the lighter dark-mode one. */
+.hero-art {width: 109%; max-width: none; height: auto; display: block; justify-self: center; pointer-events: none; mix-blend-mode: lighten; mask-image: linear-gradient(to right,transparent,black 7%,black 96%,transparent);}
 .section-title,.reading h2,.series-note h3,.guide-grid h3,.schedule-empty h3,.talk-card h3,.calendar-header h2 {font-family: var(--display); font-weight: 500; letter-spacing: -.035em;}
 .section-title {font-size: clamp(2.25rem, 3vw, 3rem); margin: 0 0 1.6rem;}
 .schedule-layout {display: grid; grid-template-columns: 1fr .85fr; gap: clamp(3rem, 7vw, 7rem); align-items: start; padding-block: clamp(2.5rem, 4.2vw, 4.1rem);}
@@ -131,7 +140,8 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .contents {border-top: 2px solid var(--accent); padding-top: 1.05rem; align-self: start;}
 .contents h2 {font-size: .95rem; margin-bottom: .7rem;}
 .contents a {display: block; padding-block: .45rem; font-size: .94rem; line-height: 1.4;}
-.reading {max-width: 49rem; overflow-wrap: break-word;}
+/* About 75 characters per line in the body font. */
+.reading {max-width: 35rem; overflow-wrap: break-word;}
 .reading h2 {font-size: clamp(2rem,3.5vw,2.6rem); margin-bottom: .9rem;}
 /* :where() keeps this prose rule from overriding headings inside talk cards. */
 :where(.reading) h3 {font-size: 1.2rem; margin: 1.6rem 0 .6rem;}
@@ -161,6 +171,8 @@ details summary {cursor: pointer; font-weight: 600; color: var(--link);}
 .featured-talk h1 a {color: inherit; text-decoration: none;}
 .featured-talk h1 a:hover {text-decoration: underline; text-decoration-thickness: .04em;}
 .featured-time {display: block; margin-top: .5rem; color: #f3c4a4;}
+.hero-series {margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / .16); max-width: 30rem; color: #b7c9cc; font-size: .92rem;}
+.schedule-note {margin: 0 0 .75rem; padding-block: .95rem; border-top: 2px solid var(--accent); border-bottom: 1px solid var(--line); color: var(--muted);}
 .schedule-heading {display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .45rem 1rem; margin-bottom: 1.35rem;}
 .schedule-heading .section-title {margin: 0;}
 .subscribe-link,.full-schedule {font-size: .95rem; font-weight: 600;}
@@ -175,6 +187,7 @@ details summary {cursor: pointer; font-weight: 600; color: var(--link);}
 .upcoming-list .talk-meta,.upcoming-list .talk-speaker {margin: .25rem 0;}
 #talk-detail .talk-actions {margin: 0 0 .9rem; gap: .6rem;}
 #talk-detail .add-calendar {margin: 0 0 2rem;}
+#talk-detail p + h2 {margin-top: 2.25rem;}
 .page-intro .talk-meta {margin-bottom: 0;}
 .page-intro .time-note {font-size: .85rem; margin-top: .3rem;}
 .legacy-form-note {margin-top: 1.2rem; color: var(--muted); font-size: .92rem;}
@@ -203,6 +216,9 @@ details summary {cursor: pointer; font-weight: 600; color: var(--link);}
   .hero-desc {max-width: 31rem; font-size: 1rem;}
   .hero-actions {margin-top: 1.35rem;}
   .hero-art {width: min(100%, 28rem); max-height: 15.5rem; object-fit: contain; margin: -.45rem 0 .75rem;}
+  /* With a talk featured, skip the artwork on phones so the schedule starts sooner. */
+  .hero-copy.featured-talk {padding-bottom: 2.4rem;}
+  .featured-talk + .hero-art {display: none;}
   .schedule-layout {grid-template-columns: 1fr; gap: 2rem;}
   .section-title {margin-bottom: 1.15rem;}
   .calendar-panel {padding: 1.2rem;}
