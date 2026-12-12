@@ -57,6 +57,7 @@ test('calendar export keeps stable identity, UTC instants, UTF-8 folds and escap
   const body = ics({...base, title:'Seminar, A; B', end:'2026-02-12T19:00+01:00', abstract:'中'.repeat(80) + '\nsecond line'});
   assert.match(body, /DTSTART:20260212T170000Z\r\nDTEND:20260212T180000Z/);
   assert.ok(body.includes('UID:' + base.id + '@dcplustalks.org'));
+  assert.ok(body.includes('URL:https://dcplustalks.github.io/talk.html?id=' + base.id));
   assert.ok(body.includes('SUMMARY:Seminar\\, A\\; B'));
   assert.ok(body.includes('\\nsecond line'));
   assert.ok(body.split('\r\n').every(line => Buffer.byteLength(line, 'utf8') <= 75));

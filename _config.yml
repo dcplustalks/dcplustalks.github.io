@@ -1,0 +1,3 @@
+# The browser and the RSS template read the same organizer-maintained JSON.
+data_dir: data
+url: https://dcplustalks.github.io

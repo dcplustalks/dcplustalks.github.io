@@ -93,6 +93,7 @@
     if (talk.end) lines.push('DTEND:' + eventTime(talk.end));
     const description = [talk.speaker, talk.affiliation, talk.abstract, talk.zoom].filter(Boolean).join('\n\n');
     lines.push('SUMMARY:' + icsText(talk.title), 'DESCRIPTION:' + icsText(description));
+    if (!floating) lines.push('URL:' + new URL(talkURL(talk), base).href);
     lines.push('END:VEVENT', 'END:VCALENDAR');
     return lines.map(foldLine).join('\r\n') + '\r\n';
   }
@@ -133,28 +134,111 @@
     return start < next && end > first;
   }
 
-  function renderCard(talk, {past = false, heading = 'h3'} = {}) {
-    const card = el('article', '', 'talk-card');
-    const when = el('time', localDateTime(talk.start), 'talk-meta');
-    when.dateTime = talk.start;
-    if (talk.end) when.append(' – ' + localDateTime(talk.end));
-    card.append(when, el(heading, talk.title), el('p', [talk.speaker, talk.affiliation].filter(Boolean).join(' · '), 'talk-speaker'));
-    if (talk.abstract) {
-      const details = el('details', '', 'talk-abstract');
-      details.append(el('summary', 'Abstract'));
-      for (const paragraph of talk.abstract.split(/\n\s*\n/)) details.append(el('p', paragraph));
-      card.append(details);
-    }
+  function talkURL(talk) {
+    return 'talk.html?id=' + encodeURIComponent(talk.id);
+  }
+
+  function talkHeading(talk, tag) {
+    const heading = el(tag);
+    heading.append(link(talk.title, talkURL(talk)));
+    return heading;
+  }
+
+  function byline(talk) {
+    return [talk.speaker, talk.affiliation].filter(Boolean).join(' · ');
+  }
+
+  function timeElement(value, className) {
+    const time = el('time', localDateTime(value), className);
+    time.dateTime = value;
+    return time;
+  }
+
+  function timeRange(talk) {
+    const range = el('div', '', 'talk-meta');
+    range.append(timeElement(talk.start));
+    if (talk.end) range.append(' – ', timeElement(talk.end));
+    return range;
+  }
+
+  function abstractParagraphs(talk) {
+    return talk.abstract.split(/\n\s*\n/).map(paragraph => el('p', paragraph));
+  }
+
+  function talkActions(talk, past) {
     const actions = el('div', '', 'talk-actions');
     for (const [key, label] of Object.entries(resourceLabels)) {
       if (!talk[key] || (past && key === 'zoom')) continue;
       actions.append(link(label, resourceURL(talk[key], key)));
     }
-    const download = link('Download .ics', 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics(talk)));
+    const calendarTalk = past ? {...talk, zoom: undefined} : talk;
+    const download = link('Download .ics', 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics(calendarTalk)));
     download.download = talk.id + '.ics';
     actions.append(download);
-    card.append(actions);
+    return actions;
+  }
+
+  function renderCard(talk, {past = false, heading = 'h3'} = {}) {
+    const card = el('article', '', 'talk-card');
+    card.append(timeRange(talk), talkHeading(talk, heading), el('p', byline(talk), 'talk-speaker'));
+    if (talk.abstract) {
+      const details = el('details', '', 'talk-abstract');
+      details.append(el('summary', 'Abstract'), ...abstractParagraphs(talk));
+      card.append(details);
+    }
+    card.append(talkActions(talk, past));
     return card;
+  }
+
+  function showFeatured(talk) {
+    const hero = document.querySelector('.hero-copy');
+    const label = el('p', '', 'overline');
+    label.append(el('span'), 'Next talk');
+    const actions = el('div', '', 'hero-actions');
+    const details = link('Talk details', talkURL(talk));
+    details.className = 'button button-accent';
+    if (talk.zoom) {
+      const join = link('Join on Zoom', resourceURL(talk.zoom, 'zoom'));
+      join.className = 'button button-accent';
+      actions.append(join);
+      details.className = 'button button-outline';
+    }
+    actions.append(details);
+    hero.classList.add('featured-talk');
+    hero.replaceChildren(label, talkHeading(talk, 'h1'), el('p', byline(talk), 'hero-desc'),
+      timeElement(talk.start, 'featured-time'), actions);
+  }
+
+  function showHomeSchedule(container, talks) {
+    showFeatured(talks[0]);
+    const list = el('ul', '', 'upcoming-list');
+    for (const talk of talks.slice(0, 3)) {
+      const row = el('li');
+      row.append(timeElement(talk.start, 'talk-meta'), talkHeading(talk, 'h3'), el('p', byline(talk), 'talk-speaker'));
+      list.append(row);
+    }
+    const all = link('Full schedule', 'next-talk.html');
+    all.className = 'full-schedule';
+    container.append(list, all);
+  }
+
+  function showDetail(container, talk, loaded, now) {
+    const title = document.getElementById('talk-title');
+    if (!talk) {
+      title.textContent = loaded ? 'Talk not found' : 'Talk details unavailable';
+      const message = loaded ? 'This link does not match a published talk.' : 'The schedule could not be loaded. Please reload this page.';
+      container.replaceChildren(el('p', message));
+      const links = el('div', '', 'talk-actions');
+      links.append(link('Upcoming talks', 'next-talk.html'), link('Past talks', 'past-talks.html'));
+      container.append(links);
+    } else {
+      title.textContent = talk.title;
+      title.after(el('p', byline(talk), 'talk-speaker'), timeRange(talk));
+      const past = Date.parse(talk.end || talk.start) <= now;
+      container.replaceChildren(talkActions(talk, past));
+      if (talk.abstract) container.append(el('h2', 'Abstract'), ...abstractParagraphs(talk));
+    }
+    document.title = title.textContent + ' · DC Plus Talks';
   }
 
   function calendarNavigation(buttonLabel, title, handler) {
@@ -305,9 +389,12 @@
   async function mount() {
     const home = document.querySelector('#home-upcoming'), next = document.querySelector('#next-talks');
     const past = document.querySelector('#past-talks'), legacy = document.querySelector('#legacy-talks');
+    const detail = document.querySelector('#talk-detail');
     const calendars = [...document.querySelectorAll('[data-calendar]')];
-    if (!home && !next && !past && !legacy && !calendars.length) return;
-    const [official, historical] = await Promise.allSettled([readData('talks'), readData('legacy')]);
+    if (!home && !next && !past && !legacy && !detail && !calendars.length) return;
+    const [official, historical] = await Promise.allSettled([
+      readData('talks'), (legacy || calendars.length) ? readData('legacy') : null
+    ]);
     let records = [], omitted = 0;
     const loaded = official.status === 'fulfilled' && Array.isArray(official.value);
     if (loaded) {
@@ -317,8 +404,14 @@
         catch (error) { omitted++; console.error('Talk data:', error.message); }
       }
     }
-    const {upcoming, past: previous} = divideTalks(records, Date.now());
-    for (const [container, entries] of [[home, upcoming.slice(0, 1)], [next, upcoming], [past, previous]]) {
+    const now = Date.now();
+    if (detail) {
+      const id = new URLSearchParams(window.location.search).get('id');
+      showDetail(detail, records.find(talk => talk.id === id), loaded, now);
+      return;
+    }
+    const {upcoming, past: previous} = divideTalks(records, now);
+    for (const [container, entries] of [[home, upcoming], [next, upcoming], [past, previous]]) {
       if (!container) continue;
       container.replaceChildren();
       if (!loaded) {
@@ -326,7 +419,11 @@
         continue;
       }
       if (omitted) container.append(el('p', 'Some entries could not be loaded.'));
-      for (const talk of entries) container.append(renderCard(talk, {past: container === past}));
+      if (container === home && entries.length) {
+        showHomeSchedule(home, entries);
+      } else {
+        for (const talk of entries) container.append(renderCard(talk, {past: container === past}));
+      }
       if (entries.length || omitted) continue;
       if (container === past) container.append(empty('No confirmed past talks', 'The examples published on the original website are preserved below.'));
       else container.append(empty('Next talk to be announced', 'The date, speaker and joining details will appear here when confirmed.', 'past-talks.html', 'Browse the archive'));

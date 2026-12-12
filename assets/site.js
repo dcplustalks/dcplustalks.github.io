@@ -27,5 +27,19 @@
   });
   mobile.addEventListener('change', resize);
   resize();
+  const copyFeed = document.getElementById('copy-feed');
+  if (copyFeed && navigator.clipboard?.writeText) {
+    copyFeed.hidden = false;
+    copyFeed.addEventListener('click', async () => {
+      const feed = document.getElementById('announcement-feed');
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(feed.textContent.trim());
+        status.textContent = 'Feed address copied.';
+      } catch {
+        status.textContent = 'Select and copy the feed address above.';
+      }
+    });
+  }
   document.querySelector('[data-year]').textContent = new Date().getFullYear();
 })();

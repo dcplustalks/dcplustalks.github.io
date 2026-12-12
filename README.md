@@ -2,6 +2,14 @@
 
 DC Plus Talks is an online seminar series in distributed computing and related areas. Organizers can announce a seminar, reschedule it and add its materials by editing one file. [Website](https://dcplustalks.github.io/) · [Talk data](data/talks.json)
 
+## Plan the first few talks
+
+Start by agreeing on dates with two or three speakers. Publish each confirmed talk as soon as you have its title, speaker and start time. Announce a monthly schedule once the speakers and organizers can commit to it.
+
+Before each talk, share its permanent page with the speaker and audience. Copy the link from the talk title on the schedule. Its address is `https://dcplustalks.github.io/talk.html?id=<id>`, where `<id>` is the talk’s ID in the data file. Listeners can subscribe to announcements by adding the [RSS feed](https://dcplustalks.github.io/announcements.xml) to their feed reader. If the organizers set up a mailing list, include the same talk page in reminder emails.
+
+Ask the speaker in advance whether you may record the talk and which materials you may share publicly. Afterward, add the approved slides and recording to the existing entry so the link in the original announcement still works.
+
 ## Announce a talk on GitHub
 
 1. Open the talk data above and select the pencil icon. The file is a JSON list. For the first talk, replace `[]` with the example below and fill in the confirmed details. For subsequent talks, insert another `{ ... }` object inside the list, with a comma between neighboring objects.
@@ -23,7 +31,7 @@ DC Plus Talks is an online seminar series in distributed computing and related a
 ]
 ```
 
-`id`, `title`, `speaker` and `start` are required. An `end` later than `start` keeps the talk on the upcoming schedule through the session. With just a start time, the talk moves into the archive at that instant. To enter a historical talk, use its actual past date. The homepage, schedule, calendar and archive all read the same file.
+`id`, `title`, `speaker` and `start` are required. An `end` later than `start` keeps the talk on the upcoming schedule through the session. With just a start time, the talk moves into the archive at that instant. To enter a historical talk, use its actual past date. The homepage, schedule, calendar, archive, talk pages and RSS announcements all use the same file.
 
 ## Zoom, calendar, slides and recordings
 
@@ -36,7 +44,7 @@ Add an optional field to the same talk object when its destination is ready. JSO
 | `slides` | A public HTTPS slide deck or a repository path such as `materials/example-seminar.pdf`. |
 | `recording` | A public HTTPS video page or a repository path to the recording. Check that the intended audience can open it. |
 
-For a local slide deck, upload it with GitHub’s **Add file → Upload files** and use its exact path and capitalization. After the talk, add `slides` or `recording` to the existing entry. To reschedule, edit `start` and `end` together and update any external event in its own calendar. People who already imported an `.ics` file may need to update their calendar entry.
+For a local slide deck, upload it with GitHub’s **Add file → Upload files** and use its exact path and capitalization. To reschedule, edit `start` and `end` together and update any external event in its own calendar. People who already imported an `.ics` file may need to update their calendar entry.
 
 ## Other updates
 
@@ -51,13 +59,13 @@ The legacy Google Form and `@DSSeminars` YouTube channel both returned HTTP 404 
 
 ## Preview, check and publish
 
-From the repository’s top-level directory, run the tests with a current Node.js LTS release. The tests use Node’s built-in test runner. No package installation or build step is needed.
+From the repository’s top-level directory, run the tests with a current Node.js LTS release. The tests use Node’s built-in test runner and require no package installation.
 
 ```sh
 node --test
 ```
 
-For a local preview with Python 3, serve the repository over HTTP so the browser can load the JSON files.
+For a local preview of the HTML pages, serve the repository with Python 3 so the browser can load the JSON files. GitHub Pages renders the RSS template with Jekyll during deployment.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -65,7 +73,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open the [local preview](http://127.0.0.1:8000/). Find the talk in the schedule or archive, select it in its calendar month, and import the downloaded `.ics` to check the date and time. Check the narrow-screen layout as well. Stop the server with `Ctrl+C`.
 
-GitHub Pages serves the repository root. Under **Settings → Pages → Build and deployment**, the source is **Deploy from a branch**, branch `main`, folder `/(root)`. A push or merge to `main` triggers publication. Check the latest **pages build and deployment** run in **Actions**, then open the [public site](https://dcplustalks.github.io/).
+GitHub Pages serves the repository root. Under **Settings → Pages → Build and deployment**, the source is **Deploy from a branch**, branch `main`, folder `/(root)`. A push or merge to `main` triggers publication. Check the latest **pages build and deployment** run in **Actions**, then check the [public site](https://dcplustalks.github.io/) and the [published RSS feed](https://dcplustalks.github.io/announcements.xml).
 
 ## Migration record
 
