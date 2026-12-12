@@ -2,8 +2,9 @@
   'use strict';
 
   const talkFields = new Set(['id', 'title', 'speaker', 'start', 'end', 'affiliation', 'abstract', 'zoom', 'slides', 'recording', 'calendar']);
-  const resourceLabels = {zoom: 'Zoom', slides: 'Slides', recording: 'Recording', calendar: 'Calendar'};
+  const resourceLabels = {zoom: 'Join on Zoom', slides: 'Slides', recording: 'Recording', calendar: 'Event page'};
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const timeOptions = {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'};
   const base = typeof document === 'undefined'
     ? 'https://dcplustalks.github.io/'
     : new URL('../', document.currentScript.src).href;
@@ -82,20 +83,42 @@
     return result;
   }
 
-  function ics(talk, {floating = false} = {}) {
-    // Original calendar samples specify wall-clock minutes without a timezone.
-    const eventTime = floating ? value => value.replace(/[-:]/g, '') + '00' : icsTime;
+  function talkURL(talk) {
+    return 'talk.html?id=' + encodeURIComponent(talk.id);
+  }
+
+  function byline(talk) {
+    return [talk.speaker, talk.affiliation].filter(Boolean).join(' · ');
+  }
+
+  function ics(talk) {
     const lines = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DC Plus Talks//Seminar//EN',
       'BEGIN:VEVENT', 'UID:' + talk.id + '@dcplustalks.org', 'DTSTAMP:' + icsTime(Date.now()),
-      'DTSTART:' + eventTime(talk.start),
+      'DTSTART:' + icsTime(talk.start),
     ];
-    if (talk.end) lines.push('DTEND:' + eventTime(talk.end));
+    if (talk.end) lines.push('DTEND:' + icsTime(talk.end));
     const description = [talk.speaker, talk.affiliation, talk.abstract, talk.zoom].filter(Boolean).join('\n\n');
-    lines.push('SUMMARY:' + icsText(talk.title), 'DESCRIPTION:' + icsText(description));
-    if (!floating) lines.push('URL:' + new URL(talkURL(talk), base).href);
-    lines.push('END:VEVENT', 'END:VCALENDAR');
+    lines.push('SUMMARY:' + icsText(talk.title), 'DESCRIPTION:' + icsText(description),
+      'URL:' + new URL(talkURL(talk), base).href, 'END:VEVENT', 'END:VCALENDAR');
     return lines.map(foldLine).join('\r\n') + '\r\n';
+  }
+
+  function googleCalendarURL(talk) {
+    // Google Calendar requires an end time, so a talk without one is entered as one hour long.
+    const end = talk.end || Date.parse(talk.start) + 3600000;
+    const details = [byline(talk), new URL(talkURL(talk), base).href, talk.zoom && 'Zoom: ' + talk.zoom].filter(Boolean).join('\n\n');
+    const query = new URLSearchParams({action: 'TEMPLATE', text: talk.title, dates: icsTime(talk.start) + '/' + icsTime(end), details});
+    return 'https://calendar.google.com/calendar/render?' + query;
+  }
+
+  // "Thu, Dec 17, 2026, 2:00 – 3:00 PM CST": a shared date appears once. Without timeZone, the visitor's zone is used.
+  function timeText(talk, timeZone) {
+    const format = new Intl.DateTimeFormat('en-US', {...timeOptions, timeZone});
+    const start = new Date(talk.start);
+    if (!talk.end) return format.format(start);
+    const end = new Date(talk.end);
+    return format.formatRange ? format.formatRange(start, end) : format.format(start) + ' – ' + format.format(end);
   }
 
   function el(tag, text, className) {
@@ -105,16 +128,10 @@
     return item;
   }
 
-  function link(label, href) {
-    const item = el('a', label);
+  function link(label, href, className) {
+    const item = el('a', label, className);
     item.href = href;
     return item;
-  }
-
-  function localDateTime(value) {
-    return new Date(value).toLocaleString('en-US', {
-      month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
-    });
   }
 
   function dateStamp(date) {
@@ -134,48 +151,43 @@
     return start < next && end > first;
   }
 
-  function talkURL(talk) {
-    return 'talk.html?id=' + encodeURIComponent(talk.id);
-  }
-
   function talkHeading(talk, tag) {
     const heading = el(tag);
     heading.append(link(talk.title, talkURL(talk)));
     return heading;
   }
 
-  function byline(talk) {
-    return [talk.speaker, talk.affiliation].filter(Boolean).join(' · ');
-  }
-
-  function timeElement(value, className) {
-    const time = el('time', localDateTime(value), className);
-    time.dateTime = value;
+  function timeRange(talk, className = 'talk-meta') {
+    const time = el('time', timeText(talk), className);
+    time.dateTime = talk.start;
     return time;
-  }
-
-  function timeRange(talk) {
-    const range = el('div', '', 'talk-meta');
-    range.append(timeElement(talk.start));
-    if (talk.end) range.append(' – ', timeElement(talk.end));
-    return range;
   }
 
   function abstractParagraphs(talk) {
     return talk.abstract.split(/\n\s*\n/).map(paragraph => el('p', paragraph));
   }
 
-  function talkActions(talk, past) {
-    const actions = el('div', '', 'talk-actions');
+  // Returns the resource links and, for talks still to come, the add-to-calendar links.
+  function talkActions(talk, past, prominent = false) {
+    const blocks = [];
+    const resources = el('div', '', 'talk-actions');
     for (const [key, label] of Object.entries(resourceLabels)) {
       if (!talk[key] || (past && key === 'zoom')) continue;
-      actions.append(link(label, resourceURL(talk[key], key)));
+      const style = prominent ? (key === 'zoom' ? 'button button-solid' : 'button button-quiet') : '';
+      resources.append(link(label, resourceURL(talk[key], key), style));
     }
-    const calendarTalk = past ? {...talk, zoom: undefined} : talk;
-    const download = link('Download .ics', 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics(calendarTalk)));
-    download.download = talk.id + '.ics';
-    actions.append(download);
-    return actions;
+    if (resources.childElementCount) blocks.push(resources);
+    if (!past) {
+      const calendars = el('div', '', 'add-calendar');
+      const google = link('Google Calendar', googleCalendarURL(talk));
+      google.target = '_blank';
+      google.rel = 'noopener';
+      const file = link('Outlook / Apple (.ics)', 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics(talk)));
+      file.download = talk.id + '.ics';
+      calendars.append(el('span', 'Add to calendar:'), google, file);
+      blocks.push(calendars);
+    }
+    return blocks;
   }
 
   function renderCard(talk, {past = false, heading = 'h3'} = {}) {
@@ -186,7 +198,7 @@
       details.append(el('summary', 'Abstract'), ...abstractParagraphs(talk));
       card.append(details);
     }
-    card.append(talkActions(talk, past));
+    card.append(...talkActions(talk, past));
     return card;
   }
 
@@ -195,18 +207,15 @@
     const label = el('p', '', 'overline');
     label.append(el('span'), 'Next talk');
     const actions = el('div', '', 'hero-actions');
-    const details = link('Talk details', talkURL(talk));
-    details.className = 'button button-accent';
+    const details = link('Talk details', talkURL(talk), 'button button-accent');
     if (talk.zoom) {
-      const join = link('Join on Zoom', resourceURL(talk.zoom, 'zoom'));
-      join.className = 'button button-accent';
-      actions.append(join);
+      actions.append(link('Join on Zoom', resourceURL(talk.zoom, 'zoom'), 'button button-accent'));
       details.className = 'button button-outline';
     }
     actions.append(details);
     hero.classList.add('featured-talk');
     hero.replaceChildren(label, talkHeading(talk, 'h1'), el('p', byline(talk), 'hero-desc'),
-      timeElement(talk.start, 'featured-time'), actions);
+      timeRange(talk, 'featured-time'), actions);
   }
 
   function showHomeSchedule(container, talks) {
@@ -214,12 +223,10 @@
     const list = el('ul', '', 'upcoming-list');
     for (const talk of talks.slice(0, 3)) {
       const row = el('li');
-      row.append(timeElement(talk.start, 'talk-meta'), talkHeading(talk, 'h3'), el('p', byline(talk), 'talk-speaker'));
+      row.append(timeRange(talk), talkHeading(talk, 'h3'), el('p', byline(talk), 'talk-speaker'));
       list.append(row);
     }
-    const all = link('Full schedule', 'next-talk.html');
-    all.className = 'full-schedule';
-    container.append(list, all);
+    container.append(list, link('Full schedule', 'next-talk.html', 'full-schedule'));
   }
 
   function showDetail(container, talk, loaded, now) {
@@ -233,9 +240,11 @@
       container.append(links);
     } else {
       title.textContent = talk.title;
-      title.after(el('p', byline(talk), 'talk-speaker'), timeRange(talk));
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const note = el('p', 'Shown in your time zone' + (zone ? ' (' + zone.replace(/_/g, ' ') + ')' : '') + '.', 'time-note');
+      title.after(el('p', byline(talk), 'talk-speaker'), timeRange(talk), note);
       const past = Date.parse(talk.end || talk.start) <= now;
-      container.replaceChildren(talkActions(talk, past));
+      container.replaceChildren(...talkActions(talk, past, true));
       if (talk.abstract) container.append(el('h2', 'Abstract'), ...abstractParagraphs(talk));
     }
     document.title = title.textContent + ' · DC Plus Talks';
@@ -249,30 +258,10 @@
     return button;
   }
 
-  function legacyCalendarCard(event, fromArchive) {
-    const entry = el('article', '', 'talk-card');
-    entry.append(el('h4', event.title + ' (sample)'), el('p', event.startDate + ' · ' + event.startTime + '–' + event.endTime + ' · Time zone unspecified', 'talk-meta'), el('p', event.description));
-    const note = el('p', 'The original “' + event.linkText + '” led to the ');
-    note.append(link('seminar homepage', event.link), '.');
-    entry.append(note);
-    const download = link('Download sample .ics', 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics({
-      id: 'legacy-sample-' + event.startDate,
-      title: event.title + ' (sample)',
-      speaker: event.description,
-      start: event.startDate + 'T' + event.startTime,
-      end: event.endDate + 'T' + event.endTime
-    }, {floating: true})));
-    download.download = 'sample-' + event.startDate + '.ics';
-    const actions = el('div', '', 'talk-actions');
-    actions.append(download);
-    if (fromArchive) actions.append(link('View in calendar', 'index.html?date=' + event.startDate + '#calendar'));
-    entry.append(actions);
-    return entry;
-  }
-
-  function mountCalendar(section, talks, samples) {
-    const today = new Date();
-    let selected = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  // Opens on the day of the next talk (or today when none is scheduled), unless ?date=YYYY-MM-DD asks for another day.
+  function mountCalendar(section, talks, next) {
+    const first = next ? new Date(next.start) : new Date();
+    let selected = new Date(first.getFullYear(), first.getMonth(), first.getDate());
     const requested = new URLSearchParams(window.location.search).get('date');
     if (/^\d{4}-\d{2}-\d{2}$/.test(requested || '') && Number.isFinite(zonedInstant(requested + 'T00:00Z'))) {
       selected = new Date(requested + 'T00:00:00');
@@ -312,17 +301,16 @@
       for (let i = 0; i < offset; i++) grid.append(el('span', '', 'calendar-blank'));
       const last = new Date(year, month + 1, 0).getDate();
       for (let day = 1; day <= last; day++) {
-        const date = new Date(year, month, day), stamp = dateStamp(date);
-        const real = talks.filter(talk => dayContains(talk, date));
-        const legacy = samples.filter(event => event.startDate <= stamp && stamp <= event.endDate);
-        const titles = [...real.map(t => t.title), ...legacy.map(e => e.title + ' (sample)')];
+        const date = new Date(year, month, day);
+        const scheduled = talks.filter(talk => dayContains(talk, date));
+        const titles = scheduled.map(talk => talk.title);
         const button = el('button', String(day), 'calendar-day');
         button.type = 'button';
         const active = day === selected.getDate();
         button.tabIndex = active ? 0 : -1;
         button.setAttribute('aria-pressed', String(active));
         button.setAttribute('aria-label', [localDateString(date), ...titles].join(' · '));
-        if (stamp === dateStamp(new Date())) {
+        if (dateStamp(date) === dateStamp(new Date())) {
           button.classList.add('is-today');
           button.setAttribute('aria-current', 'date');
         }
@@ -335,9 +323,8 @@
         if (active) {
           if (focus) button.focus();
           info.replaceChildren(el('h3', localDateString(date)));
-          for (const talk of real) info.append(renderCard(talk, {past: Date.parse(talk.end || talk.start) <= Date.now(), heading: 'h4'}));
-          for (const sample of legacy) info.append(legacyCalendarCard(sample, false));
-          if (!titles.length) info.append(el('p', 'No talks scheduled for this day.'));
+          for (const talk of scheduled) info.append(renderCard(talk, {past: Date.parse(talk.end || talk.start) <= Date.now(), heading: 'h4'}));
+          if (!scheduled.length) info.append(el('p', 'No talks scheduled for this day.'));
         }
       }
     }
@@ -348,29 +335,6 @@
       navigate(selected.getFullYear(), selected.getMonth(), selected.getDate() + steps[event.key], true);
     });
     draw(false);
-  }
-
-  function legacyGroup(title) {
-    const details = el('details', '', 'legacy-group');
-    details.append(el('summary', title));
-    return details;
-  }
-
-  function renderLegacy(container, legacy) {
-    container.replaceChildren();
-    for (const group of legacy.archive) {
-      const details = legacyGroup('Past talks · ' + group.season);
-      const list = el('ul', '', 'legacy-list');
-      for (const item of group.entries) list.append(el('li', item));
-      details.append(list);
-      container.append(details);
-    }
-    const next = legacyGroup('Next talk sample');
-    const item = legacy.next;
-    next.append(el('h3', item.title), el('p', item.date + ' · ' + item.time), el('p', item.speaker), el('p', 'Abstract: ' + item.abstract), el('p', 'Original joining text: ' + item.how_to_join));
-    const calendar = legacyGroup('Calendar samples');
-    for (const event of legacy.calendar) calendar.append(legacyCalendarCard(event, true));
-    container.append(next, calendar);
   }
 
   async function readData(file) {
@@ -388,21 +352,17 @@
 
   async function mount() {
     const home = document.querySelector('#home-upcoming'), next = document.querySelector('#next-talks');
-    const past = document.querySelector('#past-talks'), legacy = document.querySelector('#legacy-talks');
-    const detail = document.querySelector('#talk-detail');
+    const past = document.querySelector('#past-talks'), detail = document.querySelector('#talk-detail');
     const calendars = [...document.querySelectorAll('[data-calendar]')];
-    if (!home && !next && !past && !legacy && !detail && !calendars.length) return;
-    const [official, historical] = await Promise.allSettled([
-      readData('talks'), (legacy || calendars.length) ? readData('legacy') : null
-    ]);
-    let records = [], omitted = 0;
-    const loaded = official.status === 'fulfilled' && Array.isArray(official.value);
-    if (loaded) {
-      const ids = new Set();
-      for (const talk of official.value) {
-        try { records.push(validateTalk(talk, ids)); }
-        catch (error) { omitted++; console.error('Talk data:', error.message); }
-      }
+    if (!home && !next && !past && !detail && !calendars.length) return;
+    let data = null;
+    try { data = await readData('talks'); }
+    catch (error) { console.error('Talk data:', error.message); }
+    const loaded = Array.isArray(data), records = [], ids = new Set();
+    let omitted = 0;
+    for (const talk of loaded ? data : []) {
+      try { records.push(validateTalk(talk, ids)); }
+      catch (error) { omitted++; console.error('Talk data:', error.message); }
     }
     const now = Date.now();
     if (detail) {
@@ -411,6 +371,7 @@
       return;
     }
     const {upcoming, past: previous} = divideTalks(records, now);
+    const pending = 'The date, speaker and joining details will appear here when confirmed.';
     for (const [container, entries] of [[home, upcoming], [next, upcoming], [past, previous]]) {
       if (!container) continue;
       container.replaceChildren();
@@ -425,22 +386,24 @@
         for (const talk of entries) container.append(renderCard(talk, {past: container === past}));
       }
       if (entries.length || omitted) continue;
-      if (container === past) container.append(empty('No confirmed past talks', 'The examples published on the original website are preserved below.'));
-      else container.append(empty('Next talk to be announced', 'The date, speaker and joining details will appear here when confirmed.', 'past-talks.html', 'Browse the archive'));
+      if (container === past) container.append(empty('No past talks yet', 'Talks will appear here after they take place, with any published slides and recordings.'));
+      else if (previous.length) container.append(empty('Next talk to be announced', pending, 'past-talks.html', 'Browse past talks'));
+      else container.append(empty('Next talk to be announced', pending));
     }
-    const historicalLoaded = historical.status === 'fulfilled' && Array.isArray(historical.value?.calendar);
-    if (legacy) {
-      if (historicalLoaded) renderLegacy(legacy, historical.value);
-      else legacy.replaceChildren(el('p', 'The original site entries could not be loaded. Please reload this page.'));
+    // While the archive is empty, the homepage's second button suggests a talk instead.
+    const archiveLink = document.querySelector('[data-archive-link]');
+    if (archiveLink && loaded && !previous.length) {
+      archiveLink.textContent = 'Suggest a talk';
+      archiveLink.href = 'suggest-talk.html';
     }
     for (const section of calendars) {
-      mountCalendar(section, records, historicalLoaded ? historical.value.calendar : []);
-      if (!loaded || !historicalLoaded || omitted) section.append(el('p', 'Some calendar entries could not be loaded.'));
+      mountCalendar(section, records, upcoming[0]);
+      if (!loaded || omitted) section.append(el('p', 'Some calendar entries could not be loaded.'));
     }
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {validateTalk, divideTalks, dayContains, resourceURL, ics};
+    module.exports = {validateTalk, divideTalks, dayContains, resourceURL, ics, googleCalendarURL, timeText};
   } else {
     mount();
   }

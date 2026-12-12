@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync, existsSync} = require('node:fs');
 const path = require('node:path');
-const {validateTalk, divideTalks, dayContains, resourceURL, ics} = require('../assets/talks.js');
+const {validateTalk, divideTalks, dayContains, resourceURL, ics, googleCalendarURL, timeText} = require('../assets/talks.js');
 
 const base = {id: 'sample-schedule-test', title: 'Time & clocks', speaker: 'Test speaker', start: '2026-02-12T18:00:00+01:00'};
 const readData = name => JSON.parse(readFileSync(path.join(__dirname, '../data', name + '.json'), 'utf8'));
@@ -64,12 +64,23 @@ test('calendar export keeps stable identity, UTC instants, UTF-8 folds and escap
   assert.equal(body.endsWith('END:VCALENDAR\r\n'), true);
 });
 
-test('legacy calendar samples export their original floating wall-clock times', () => {
-  const [sample] = readData('legacy').calendar;
-  const event = {...base, start: sample.startDate + 'T' + sample.startTime, end: sample.endDate + 'T' + sample.endTime};
-  const body = ics(event, {floating: true});
-  assert.ok(body.includes('DTSTART:20251130T110000\r\nDTEND:20251130T120000\r\n'));
-  assert.match(body, /DTSTAMP:\d{8}T\d{6}Z/);
+test('Google Calendar links carry the title, UTC interval, talk page and Zoom link', () => {
+  const url = new URL(googleCalendarURL({...base, end:'2026-02-12T19:30+01:00', zoom:'https://zoom.us/j/1'}));
+  assert.equal(url.origin + url.pathname, 'https://calendar.google.com/calendar/render');
+  assert.equal(url.searchParams.get('action'), 'TEMPLATE');
+  assert.equal(url.searchParams.get('text'), base.title);
+  assert.equal(url.searchParams.get('dates'), '20260212T170000Z/20260212T183000Z');
+  assert.ok(url.searchParams.get('details').includes('https://dcplustalks.github.io/talk.html?id=' + base.id));
+  assert.ok(url.searchParams.get('details').includes('Zoom: https://zoom.us/j/1'));
+  assert.equal(new URL(googleCalendarURL(base)).searchParams.get('dates'), '20260212T170000Z/20260212T180000Z', 'no end: one hour');
+});
+
+test('talk times name the weekday, show a shared date once and keep the time zone', () => {
+  const talk = {...base, start:'2026-12-17T14:00:00-06:00', end:'2026-12-17T15:00:00-06:00'};
+  assert.match(timeText(talk, 'America/Chicago'), /^Thu, Dec 17, 2026, 2:00\s–\s3:00\sPM CST$/);
+  assert.match(timeText({...talk, end:undefined}, 'UTC'), /^Thu, Dec 17, 2026, 8:00\sPM UTC$/);
+  const overnight = timeText({...talk, end:'2026-12-18T01:00:00-06:00'}, 'America/Chicago');
+  assert.match(overnight, /^Thu, Dec 17, 2026, 2:00\sPM CST\s–\sFri, Dec 18, 2026, 1:00\sAM CST$/);
 });
 
 test('source archive retains original group sizes and separate next-talk and calendar samples', () => {

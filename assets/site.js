@@ -1,7 +1,7 @@
 (() => {
   const button = document.getElementById('menu-button');
   const nav = document.getElementById('primary-nav');
-  const mobile = window.matchMedia('(max-width: 65rem)');
+  const mobile = window.matchMedia('(max-width: 60rem)'); // Matches the navigation breakpoint in site.css.
   function closeMenu() {
     button.setAttribute('aria-expanded', 'false');
     nav.classList.remove('open');
