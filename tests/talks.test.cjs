@@ -1,0 +1,79 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {readFileSync, existsSync} = require('node:fs');
+const path = require('node:path');
+const {validateTalk, divideTalks, dayContains, resourceURL, ics} = require('../assets/talks.js');
+
+const base = {id: 'sample-schedule-test', title: 'Time & clocks', speaker: 'Test speaker', start: '2026-02-12T18:00:00+01:00'};
+const readData = name => JSON.parse(readFileSync(path.join(__dirname, '../data', name + '.json'), 'utf8'));
+
+test('all published records use a unique id, a zoned start and valid optional resources', () => {
+  const talks = readData('talks'), ids = new Set();
+  assert.ok(Array.isArray(talks));
+  for (const talk of talks) {
+    assert.doesNotThrow(() => validateTalk(talk, ids), 'Invalid entry: ' + JSON.stringify(talk));
+    for (const key of ['slides', 'recording']) {
+      if (talk[key] && !talk[key].startsWith('https://')) {
+        const file = path.join(__dirname, '..', decodeURIComponent(talk[key].split(/[?#]/)[0]));
+        assert.ok(existsSync(file), 'Missing local material: ' + talk[key]);
+      }
+    }
+  }
+});
+
+test('duplicate ids, invalid dates, unknown field names and reversed intervals produce errors', () => {
+  assert.equal(validateTalk(base), base);
+  for (const changes of [{start:'2026-02-30T09:00Z'}, {start:'2026-02-14T09:00'}, {end:base.start}, {speaker:''}, {id:'A B'}, {recordings:'a typo'}]) {
+    assert.throws(() => validateTalk({...base, ...changes}));
+  }
+  assert.throws(() => validateTalk(base, new Set([base.id])));
+});
+
+test('public and repository materials resolve; unsuitable schemes and cross-origin paths fail', () => {
+  assert.equal(resourceURL('https://example.org/video', 'recording'), 'https://example.org/video');
+  assert.match(resourceURL('materials/talk.pdf', 'slides'), /\/materials\/talk\.pdf$/);
+  for (const url of ['//outside.test/v', 'javascript:alert(1)', 'http://example.org/', 'materials/../other', 'https://login:password@example.org/']) {
+    assert.equal(resourceURL(url, 'slides'), null);
+  }
+});
+
+test('live talks remain upcoming until their end; oldest finished talks appear last', () => {
+  const live = {...base, end:'2026-02-12T18:30Z'};
+  const next = {...base, start:'2026-02-13T09:00Z'};
+  const old = {...base, start:'2026-02-01T02:00Z'};
+  const now = Date.parse('2026-02-12T17:00Z');
+  assert.deepEqual(divideTalks([old, live, next, base], now), {upcoming:[live,next], past:[base,old]});
+  assert.deepEqual(divideTalks([live], Date.parse(live.end)).past, [live]);
+});
+
+test('a midnight end belongs exclusively to the preceding calendar day', () => {
+  const overnight = {...base, start:new Date(2026, 2, 6, 23, 30).toISOString(), end:new Date(2026, 2, 7, 0, 0).toISOString()};
+  assert.equal(dayContains(overnight, new Date(2026, 2, 6)), true);
+  assert.equal(dayContains(overnight, new Date(2026, 2, 7)), false);
+  assert.equal(dayContains({...overnight, end:new Date(2026, 2, 7, 1, 0).toISOString()}, new Date(2026, 2, 7)), true);
+});
+
+test('calendar export keeps stable identity, UTC instants, UTF-8 folds and escaped text', () => {
+  const body = ics({...base, title:'Seminar, A; B', end:'2026-02-12T19:00+01:00', abstract:'中'.repeat(80) + '\nsecond line'});
+  assert.match(body, /DTSTART:20260212T170000Z\r\nDTEND:20260212T180000Z/);
+  assert.ok(body.includes('UID:' + base.id + '@dcplustalks.org'));
+  assert.ok(body.includes('SUMMARY:Seminar\\, A\\; B'));
+  assert.ok(body.includes('\\nsecond line'));
+  assert.ok(body.split('\r\n').every(line => Buffer.byteLength(line, 'utf8') <= 75));
+  assert.equal(body.endsWith('END:VCALENDAR\r\n'), true);
+});
+
+test('legacy calendar samples export their original floating wall-clock times', () => {
+  const [sample] = readData('legacy').calendar;
+  const event = {...base, start: sample.startDate + 'T' + sample.startTime, end: sample.endDate + 'T' + sample.endTime};
+  const body = ics(event, {floating: true});
+  assert.ok(body.includes('DTSTART:20251130T110000\r\nDTEND:20251130T120000\r\n'));
+  assert.match(body, /DTSTAMP:\d{8}T\d{6}Z/);
+});
+
+test('source archive retains original group sizes and separate next-talk and calendar samples', () => {
+  const legacy = readData('legacy');
+  assert.deepEqual(legacy.archive.map(group => [group.season, group.entries.length]), [['2025-2026',2],['2024-2025',6],['2023-2024',4]]);
+  assert.equal(legacy.next.date, '2025-12-10');
+  assert.deepEqual(legacy.calendar.map(event => event.startDate), ['2025-11-30','2025-12-15']);
+});

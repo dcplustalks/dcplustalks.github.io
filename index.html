@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="An online seminar series in distributed computing (DC) and related areas, making talks accessible to a global audience.">
+  <title>DC Plus Talks · Distributed computing seminars</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+  <script src="assets/talks.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" aria-label="DC Plus Talks home" href="index.html"><span class="monogram" aria-hidden="true">dc<sup>+</sup></span><span>DC Plus Talks</span></a>
+      <button hidden id="menu-button" class="menu-button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+          <a href="next-talk.html">Next talk</a>
+          <a href="past-talks.html">Past talks</a>
+          <a href="index.html#calendar">Calendar</a>
+          <a href="instructions-audience.html">Audience</a>
+          <a href="instructions-speakers.html">Speakers</a>
+          <a href="credits.html">Credits</a>
+          <a href="suggest-talk.html" class="suggest">Suggest a talk</a>
+      </nav>
+      <button hidden id="theme-button" class="theme-button" aria-label="Toggle dark mode" title="Toggle dark mode"><span class="theme-symbol" aria-hidden="true"></span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="overline"><span></span>Online seminar series</p>
+          <h1>Distributed<br>computing <em>talks.</em></h1>
+          <p class="hero-desc">A seminar series on distributed computing and related areas, bringing research talks to a global audience.</p>
+          <div class="hero-actions"><a class="button button-accent" href="next-talk.html">Next talk</a><a class="button button-outline" href="past-talks.html">Browse past talks</a></div>
+        </div>
+        <img class="hero-art" src="assets/network.webp" width="1340" height="980" alt="" fetchpriority="high">
+      </div>
+    </section>
+    <div class="wrap schedule-layout">
+      <section class="schedule-column"><h2 class="section-title">Seminar schedule</h2>
+        <div id="home-upcoming"><noscript><p>Enable JavaScript to view the schedule, or <a href="data/talks.json">open the talk list</a>.</p></noscript></div>
+        <div class="series-note"><h3>About the series</h3><p>We host regular talks on distributed computing and related topics. Speakers address a broad audience, with an emphasis on clarity and accessibility.</p></div>
+      </section>
+      <div id="calendar" class="calendar-panel"><h2 class="section-kicker"><span class="keyline"></span>Events calendar</h2>
+        <section class="calendar" data-calendar aria-label="Seminar calendar"><noscript>Enable JavaScript to browse the calendar, or <a href="data/talks.json">view the schedule data</a>.</noscript></section></div>
+    </div>
+    <section class="guides"><div class="wrap"><h2 class="section-title">Taking part</h2>
+      <div class="guide-grid">
+        <a href="instructions-audience.html"><span class="guide-mark" aria-hidden="true">◉</span><h3>For the audience</h3><p>Joining on Zoom, asking questions and watching recordings.</p></a>
+        <a href="instructions-speakers.html"><span class="guide-mark" aria-hidden="true">▤</span><h3>For speakers</h3><p>Preparing your slides, testing your setup and presenting online.</p></a>
+        <a href="suggest-talk.html"><span class="guide-mark" aria-hidden="true">＋</span><h3>Suggest a talk</h3><p>Share a topic or recommend a speaker to the organizers.</p></a>
+      </div></div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand" aria-label="DC Plus Talks home" href="index.html"><span class="monogram" aria-hidden="true">dc<sup>+</sup></span><span>DC Plus Talks</span></a><p>An online seminar series in distributed computing.</p></div>
+      <nav aria-label="Footer navigation"><a href="credits.html">Organizers &amp; contact</a><a href="suggest-talk.html">Suggest a talk</a></nav>
+    </div>
+    <div class="wrap copyright">© <span data-year></span> DC Seminar. All rights reserved.</div>
+  </footer>
+</body>
+</html>
