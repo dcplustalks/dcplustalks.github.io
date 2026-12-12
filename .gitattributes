@@ -1,0 +1,2 @@
+# The calendar feed keeps the CRLF line endings RFC 5545 requires, so Git never converts them.
+talks.ics -text

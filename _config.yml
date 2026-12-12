@@ -1,3 +1,5 @@
-# The browser and the RSS template read the same organizer-maintained JSON.
+# The browser, the RSS template and the calendar feed read the same organizer-maintained JSON.
 data_dir: data
 url: https://dcplustalks.github.io
+# Build in UTC: talks.ics writes its event times as UTC.
+timezone: UTC

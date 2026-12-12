@@ -177,10 +177,13 @@ details summary {cursor: pointer; font-weight: 600; color: var(--link);}
 .schedule-heading .section-title {margin: 0;}
 .subscribe-link,.full-schedule {font-size: .95rem; font-weight: 600;}
 .schedule-links,.feed-controls {display: flex; align-items: center; flex-wrap: wrap; gap: .65rem 1.2rem; margin-top: 1.15rem;}
-.feed-controls a {overflow-wrap: anywhere;}
+.feed-controls a,.feed-controls code {overflow-wrap: anywhere;}
 .feed-controls button {padding: .45rem .75rem; border: 1px solid var(--line); color: var(--link); background: var(--surface); border-radius: .25rem; font-size: .94rem;}
 .feed-controls button:hover {background: var(--tint);}
-#copy-status {font-size: .9rem; color: var(--muted);}
+.feed-controls [role="status"] {font-size: .9rem; color: var(--muted);}
+.feed-controls code {padding: .2rem .45rem; border-radius: .2rem; background: var(--tint); font: .86rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}
+.calendar-subscribe {display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1.15rem;}
+.reading .calendar-subscribe + p,.reading .feed-controls + p {margin-top: 1.25rem;}
 .upcoming-list {list-style: none; padding: 0; margin: 0 0 .75rem; border-top: 2px solid var(--accent);}
 .upcoming-list li {padding-block: .95rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere;}
 .upcoming-list h3 {font: 500 1.5rem/1.25 var(--display);}

@@ -6,7 +6,7 @@ DC Plus Talks is an online seminar series in distributed computing and related a
 
 Start by agreeing on dates with two or three speakers. Publish each confirmed talk as soon as you have its title, speaker and start time. Announce a monthly schedule once the speakers and organizers can commit to it.
 
-Before each talk, share its permanent page with the speaker and audience. Copy the link from the talk title on the schedule. Its address is `https://dcplustalks.github.io/talk.html?id=<id>`, where `<id>` is the talk’s ID in the data file. Listeners can subscribe to announcements by adding the [RSS feed](https://dcplustalks.github.io/announcements.xml) to their feed reader. If the organizers set up a mailing list, include the same talk page in reminder emails.
+Before each talk, share its permanent page with the speaker and audience. Copy the link from the talk title on the schedule. Its address is `https://dcplustalks.github.io/talk.html?id=<id>`, where `<id>` is the talk’s ID in the data file. Listeners can subscribe to the seminar calendar from the [Audience guide](https://dcplustalks.github.io/instructions-audience.html#subscribe), so every talk appears in their own calendar, or add the [RSS feed](https://dcplustalks.github.io/announcements.xml) to a feed reader. If the organizers set up a mailing list, include the same talk page in reminder emails.
 
 Ask the speaker in advance whether you may record the talk and which materials you may share publicly. Afterward, add the approved slides and recording to the existing entry so the link in the original announcement still works.
 
@@ -46,7 +46,7 @@ Add an optional field to the same talk object when its destination is ready. JSO
 | `slides` | A public HTTPS slide deck or a repository path such as `materials/example-seminar.pdf`. |
 | `recording` | A public HTTPS video page or a repository path to the recording. Check that the intended audience can open it. |
 
-For a local slide deck, upload it with GitHub’s **Add file → Upload files** and use its exact path and capitalization. To reschedule, edit `start` and `end` together and update any external event in its own calendar. People who already imported an `.ics` file may need to update their calendar entry.
+For a local slide deck, upload it with GitHub’s **Add file → Upload files** and use its exact path and capitalization. To reschedule, edit `start` and `end` together and update any external event in its own calendar. Subscribers to the [seminar calendar](https://dcplustalks.github.io/talks.ics) receive the change when their calendar app next refreshes, which can take several hours. The seminar calendar shows a talk without an `end` as one hour long. People who downloaded a single talk’s `.ics` file may need to update their calendar entry.
 
 ## Other updates
 
@@ -68,7 +68,7 @@ From the repository’s top-level directory, run the tests with a current Node.j
 node --test
 ```
 
-For a local preview of the HTML pages, serve the repository with Python 3 so the browser can load the JSON files. GitHub Pages renders the RSS template with Jekyll during deployment.
+For a local preview of the HTML pages, serve the repository with Python 3 so the browser can load the JSON files. GitHub Pages renders the RSS feed and the seminar calendar (`talks.ics`) with Jekyll during deployment, so the local preview shows them as unrendered templates.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -76,7 +76,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open the [local preview](http://127.0.0.1:8000/). Find the talk in the schedule or archive and select it in its calendar month. Open its Google Calendar link and import its `.ics` file to check the date and time. Check the narrow-screen layout as well. Stop the server with `Ctrl+C`.
 
-GitHub Pages serves the repository root. Under **Settings → Pages → Build and deployment**, the source is **Deploy from a branch**, branch `main`, folder `/(root)`. A push or merge to `main` triggers publication. Check the latest **pages build and deployment** run in **Actions**, then check the [public site](https://dcplustalks.github.io/) and the [published RSS feed](https://dcplustalks.github.io/announcements.xml).
+GitHub Pages serves the repository root. Under **Settings → Pages → Build and deployment**, the source is **Deploy from a branch**, branch `main`, folder `/(root)`. A push or merge to `main` triggers publication. Check the latest **pages build and deployment** run in **Actions**, then check the [public site](https://dcplustalks.github.io/), the [published RSS feed](https://dcplustalks.github.io/announcements.xml) and the [seminar calendar](https://dcplustalks.github.io/talks.ics).
 
 ## Migration record
 

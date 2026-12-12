@@ -96,3 +96,15 @@ test('source archive retains original group sizes and separate next-talk and cal
   assert.equal(legacy.next.date, '2025-12-10');
   assert.deepEqual(legacy.calendar.map(event => event.startDate), ['2025-11-30','2025-12-15']);
 });
+
+test('the seminar calendar keeps CRLF line endings, builds in UTC and is offered on the audience guide', () => {
+  const read = name => readFileSync(path.join(__dirname, '..', name), 'utf8');
+  const feed = read('talks.ics');
+  assert.doesNotMatch(feed, /\r(?!\n)|(?<!\r)\n/, 'every line ends with CRLF');
+  assert.match(feed, /\r\nBEGIN:VCALENDAR\r\n[\s\S]+\r\nEND:VCALENDAR\r\n$/);
+  assert.match(read('_config.yml'), /^timezone: UTC$/m);
+  assert.match(read('.gitattributes'), /^talks\.ics -text$/m);
+  const guide = read('instructions-audience.html');
+  assert.ok(guide.includes('href="webcal://dcplustalks.github.io/talks.ics"'));
+  assert.ok(guide.includes('href="https://calendar.google.com/calendar/render?cid=webcal://dcplustalks.github.io/talks.ics"'));
+});

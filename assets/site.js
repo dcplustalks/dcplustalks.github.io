@@ -27,19 +27,21 @@
   });
   mobile.addEventListener('change', resize);
   resize();
-  const copyFeed = document.getElementById('copy-feed');
-  if (copyFeed && navigator.clipboard?.writeText) {
-    copyFeed.hidden = false;
-    copyFeed.addEventListener('click', async () => {
-      const feed = document.getElementById('announcement-feed');
-      const status = document.getElementById('copy-status');
-      try {
-        await navigator.clipboard.writeText(feed.textContent.trim());
-        status.textContent = 'Feed address copied.';
-      } catch {
-        status.textContent = 'Select and copy the feed address above.';
-      }
-    });
+  // Each copy button copies the address shown in its own row: the calendar or the RSS feed.
+  if (navigator.clipboard?.writeText) {
+    for (const copy of document.querySelectorAll('.feed-controls button')) {
+      const row = copy.parentElement;
+      copy.hidden = false;
+      copy.addEventListener('click', async () => {
+        const status = row.querySelector('[role="status"]');
+        try {
+          await navigator.clipboard.writeText(row.querySelector('a, code').textContent.trim());
+          status.textContent = 'Address copied.';
+        } catch {
+          status.textContent = 'Select the address and copy it.';
+        }
+      });
+    }
   }
   document.querySelector('[data-year]').textContent = new Date().getFullYear();
 })();

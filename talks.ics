@@ -1,0 +1,44 @@
+---
+layout: null
+---
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//DC Plus Talks//Seminar calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:DC Plus Talks
+X-WR-CALDESC:Online seminar series in distributed computing
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+{%- comment %}
+The subscribable seminar calendar, which GitHub Pages renders from data/talks.json. Keep this file's CRLF line endings.
+Times are converted to UTC through epoch seconds, which relies on "timezone: UTC" in _config.yml.
+Text values escape \ , ; as RFC 5545 requires. Liquid's replace is Ruby's gsub, which reads backslashes in the replacement as escapes, so '\\\\' writes two.
+A talk without an end is entered as one hour long.
+{% endcomment %}
+{%- assign stamp = site.time | date: '%s' | date: '%Y%m%dT%H%M%SZ' %}
+{%- for talk in site.data.talks %}
+{%- assign page_url = talk.id | url_encode | prepend: '/talk.html?id=' | prepend: site.url %}
+{%- assign title = talk.title | strip_newlines | replace: '\', '\\\\' | replace: ',', '\,' | replace: ';', '\;' %}
+{%- assign byline = talk.speaker %}
+{%- if talk.affiliation %}{% assign byline = byline | append: ' · ' | append: talk.affiliation %}{% endif %}
+{%- assign byline = byline | strip_newlines | replace: '\', '\\\\' | replace: ',', '\,' | replace: ';', '\;' %}
+{%- assign zoom = talk.zoom | strip_newlines | replace: '\', '\\\\' | replace: ',', '\,' | replace: ';', '\;' %}
+BEGIN:VEVENT
+UID:{{ talk.id }}@dcplustalks.org
+DTSTAMP:{{ stamp }}
+DTSTART:{{ talk.start | date: '%s' | date: '%Y%m%dT%H%M%SZ' }}
+{%- if talk.end %}
+DTEND:{{ talk.end | date: '%s' | date: '%Y%m%dT%H%M%SZ' }}
+{%- else %}
+DURATION:PT1H
+{%- endif %}
+SUMMARY:{{ title }}
+DESCRIPTION:{{ byline }}\n\n{{ page_url }}{% if talk.zoom %}\n\nZoom: {{ zoom }}{% endif %}
+{%- if talk.zoom %}
+LOCATION:{{ zoom }}
+{%- endif %}
+URL:{{ page_url }}
+END:VEVENT
+{%- endfor %}
+END:VCALENDAR
