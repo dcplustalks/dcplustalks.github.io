@@ -53,16 +53,33 @@ test('suggestions require a contact email and keep announcement signup separate'
   assert.equal(formPage.includes(signupLink), main('instructions-audience.html').includes('id="email-announcements"'));
 });
 
-test('Google Groups signup, copied address and unsubscribe all use the same list', () => {
+test('the homepage and audience guide offer the same direct email signup', () => {
+  const home = main('index.html');
   const guide = main('instructions-audience.html');
-  if (!guide.includes('Google Groups')) return;
-  const address = guide.match(/<code>([^<]+)\+subscribe@googlegroups\.com<\/code>/)?.[1];
-  assert.ok(address);
-  for (const action of ['subscribe', 'unsubscribe']) {
-    assert.ok(guide.includes(`href="mailto:${address}+${action}@googlegroups.com"`));
+  const next = main('next-talk.html');
+  const config = readFileSync(path.resolve(__dirname, '../_config.yml'), 'utf8');
+  const origin = config.match(/^substack_url:\s*"([^"]*)"/m)?.[1];
+  const group = config.match(/^google_group:\s*"([^"]*)"/m)?.[1];
+  if (group) assert.ok(guide.includes(`href="mailto:${group}+unsubscribe@googlegroups.com"`));
+  if (origin === '') {
+    assert.doesNotMatch(home + guide, /<iframe|id="email-announcements"/);
+    for (const page of [home, next]) assert.ok(page.includes('href="instructions-audience.html#subscribe"'));
+    return;
   }
-  assert.match(guide, /confirmation email/i);
-  assert.ok(main('index.html').includes('href="instructions-audience.html#email-announcements"'));
+  assert.match(origin, /^https:\/\/[\w.-]+$/);
+  for (const page of [home, guide]) {
+    assert.equal(page.match(/id="email-announcements"/g)?.length, 1);
+    const frames = page.match(/<iframe\b[^>]*>/g) || [];
+    assert.equal(frames.length, 1);
+    assert.ok(frames[0].includes(`src="${origin}/embed"`));
+    assert.match(frames[0], /title="[^"]*(?:subscribe|email)[^"]*"/i);
+    assert.ok(page.includes(`href="${origin}/subscribe"`));
+    assert.doesNotMatch(page, /\+subscribe@googlegroups\.com|Copy subscription address/i);
+    assert.match(page, /confirm/i);
+  }
+  assert.ok(home.includes('href="#email-announcements"'));
+  assert.ok(next.includes('href="instructions-audience.html#email-announcements"'));
+  assert.match(guide, /unsubscribe at the bottom/i);
 });
 
 test('the main menu includes Contact and identifies the current page', () => {

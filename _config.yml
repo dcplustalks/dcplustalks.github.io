@@ -1,14 +1,14 @@
 url: https://dcplustalks.github.io
 timezone: UTC
-# Public contact details. The announcement list has its own address below.
+# Public contact details.
 contact_email: "dcplustalks@gmail.com"
 youtube_url: "https://www.youtube.com/@dcplustalks"
 bluesky_url: "https://bsky.app/profile/dcplustalks.bsky.social"
 
-# The group name before @googlegroups.com.
+# Public publication URL, without a trailing slash. Clear it to hide email signup.
+substack_url: "https://dcplustalks.substack.com"
+# Retain the unsubscribe option for members of the original Google Group.
 google_group: "dcplustalks-announce"
-# For another mailing list provider, clear google_group and enter its public signup URL here.
-email_signup_url: ""
 future: true
 
 collections:

@@ -105,6 +105,17 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .hero-art {width: 109%; max-width: none; height: auto; display: block; justify-self: center; pointer-events: none; mix-blend-mode: lighten; mask-image: linear-gradient(to right,transparent,black 7%,black 96%,transparent);}
 .section-title,.reading h2,.series-note h3,.guide-grid h3,.schedule-empty :is(h2,h3),.talk-card :is(h2,h3),.calendar-header h2 {font-family: var(--display); font-weight: 500; letter-spacing: -.035em;}
 .section-title {font-size: clamp(2.25rem, 3vw, 3rem); margin: 0 0 1.6rem;}
+.signup-band {background: var(--surface); border-bottom: 1px solid var(--line);}
+.signup-inner {display: grid; grid-template-columns: 1fr minmax(22rem, 30rem); align-items: center; gap: 2rem; padding-block: 1.75rem;}
+.signup-inner .section-title {font-size: clamp(1.9rem, 3vw, 2.4rem); margin: 0 0 .45rem;}
+.signup-inner p {max-width: 34rem; color: var(--muted);}
+.signup-form {width: 100%; max-width: 30rem; min-width: 0;}
+.signup-form iframe {display: block; width: 100%; height: 150px; background: white; border: 0; border-radius: .4rem; color-scheme: light;}
+.signup-form p {margin-top: .35rem; color: var(--muted); font-size: .875rem; text-align: center;}
+.reading .signup-form {margin-block: 1rem;}
+.legacy-list {margin-top: 1rem; font-size: .95rem;}
+.legacy-list summary {color: var(--link); cursor: pointer; font-weight: 600;}
+.legacy-list p {margin-top: .5rem; overflow-wrap: anywhere;}
 .schedule-layout {display: grid; grid-template-columns: 1fr .85fr; gap: clamp(3rem, 7vw, 7rem); align-items: start; padding-block: clamp(2.5rem, 4.2vw, 4.1rem);}
 .schedule-layout > *,.reading-layout > * {min-width: 0;}
 .schedule-empty,.talk-card {position: relative; padding: 1.45rem 1.6rem; border: 1px solid var(--line); background: var(--surface); border-radius: .25rem;}
@@ -249,6 +260,7 @@ details summary {cursor: pointer; font-weight: 600; color: var(--link);}
   /* With a talk featured, skip the artwork on phones so the schedule starts sooner. */
   .hero-copy.featured-talk {padding-bottom: 2.4rem;}
   .featured-talk + .hero-art {display: none;}
+  .signup-inner {grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: 1.5rem;}
   .schedule-layout {grid-template-columns: 1fr; gap: 2rem;}
   .section-title {margin-bottom: 1.15rem;}
   .calendar-panel {padding: 1.2rem;}

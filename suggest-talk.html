@@ -43,8 +43,7 @@ layout: null
         <p>Your email address is required so the organizers can follow up. You can submit the form without signing in to Google.</p>
         <p><a class="button button-solid" href="https://docs.google.com/forms/d/e/1FAIpQLSf0bwEcGCJV_Ka7bJMMHSAs6KyfFvtEV8L0WwWiqoaS1Z1rDQ/viewform">Open the suggestion form</a></p>
         <p>You can also email your suggestion to <a href="mailto:{{ site.contact_email | escape }}">{{ site.contact_email | escape }}</a>.</p>
-        {% assign signup = site.google_group | default: site.email_signup_url %}
-        {% if signup and signup != empty %}
+        {% if site.substack_url and site.substack_url != empty %}
         <p>To receive talk announcements, <a href="instructions-audience.html#email-announcements">subscribe separately</a>.</p>
         {% endif %}
       </section>

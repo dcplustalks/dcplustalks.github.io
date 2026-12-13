@@ -32,6 +32,7 @@ layout: null
   <a class="skip" href="#main">Skip to content</a>
   {% include header.html %}
   <main id="main" tabindex="-1">
+    {% assign inline_signup = site.substack_url | default: false %}
     <section class="hero">
       <div class="wrap hero-inner">
         <div class="hero-copy">
@@ -39,13 +40,24 @@ layout: null
           <h1>Distributed<br>computing <em>talks.</em></h1>
           <p class="hero-desc">A seminar series on distributed computing and related areas, bringing research talks to a global audience.</p>
           <p class="hero-format">Online via Zoom. The next date will be announced here.</p>
-          <div class="hero-actions">{% include subscribe-link.html class="button button-accent" %}<a class="button button-outline" href="suggest-talk.html" data-archive-link>Suggest a talk</a></div>
+          <div class="hero-actions">{% include subscribe-link.html class="button button-accent" local=inline_signup %}<a class="button button-outline" href="suggest-talk.html" data-archive-link>Suggest a talk</a></div>
         </div>
         <img class="hero-art" src="assets/network.webp" width="1340" height="980" alt="" fetchpriority="high">
       </div>
     </section>
+    {% if inline_signup %}
+    <section class="signup-band" id="email-announcements" aria-labelledby="signup-heading">
+      <div class="wrap signup-inner">
+        <div>
+          <h2 class="section-title" id="signup-heading">Email announcements</h2>
+          <p>Get talk dates, Zoom details and schedule changes for free. Enter your email, then check your inbox to confirm.</p>
+        </div>
+        {% include email-signup.html %}
+      </div>
+    </section>
+    {% endif %}
     <div class="wrap schedule-layout">
-      <section class="schedule-column"><div class="schedule-heading"><h2 class="section-title">Seminar schedule</h2>{% include subscribe-link.html class="subscribe-link" %}</div>
+      <section class="schedule-column"><div class="schedule-heading"><h2 class="section-title">Seminar schedule</h2>{% unless inline_signup %}{% include subscribe-link.html class="subscribe-link" %}{% endunless %}</div>
         <div id="home-upcoming"><noscript><p>Enable JavaScript to view the schedule, or <a href="data/talks.json">open the talk list</a>.</p></noscript></div>
         <div class="series-note"><h3>About the series</h3><p>We host regular talks on distributed computing and related topics. Speakers address a broad audience, with an emphasis on clarity and accessibility.</p></div>
       </section>

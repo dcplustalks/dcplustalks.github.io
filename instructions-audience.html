@@ -42,27 +42,18 @@ layout: null
       <div class="reading">
 <section id="subscribe">
   <h2>Talk subscriptions</h2>
-  {% assign signup = site.google_group | default: site.email_signup_url %}
-  {% if signup and signup != empty %}
+  {% if site.substack_url and site.substack_url != empty %}
   <h3 id="email-announcements">Email announcements</h3>
-  {% if site.google_group and site.google_group != empty %}
-  {% assign subscribe_address = site.google_group | append: '+subscribe@googlegroups.com' %}
-  {% assign unsubscribe_address = site.google_group | append: '+unsubscribe@googlegroups.com' %}
-  {% assign group_about_url = site.google_group | url_encode | prepend: 'https://groups.google.com/g/' | append: '/about' %}
-  <p>Get talk announcements, Zoom details and schedule changes by email. Only the organizers can post to the list or see its members.</p>
-  <p>Send a blank email to the address below from the account where you want to receive announcements.</p>
-  <div class="feed-controls">
-    <code>{{ subscribe_address | escape }}</code>
-    <button type="button" hidden>Copy subscription address</button>
-    <span role="status"></span>
-  </div>
-  <p><a class="button button-solid" href="mailto:{{ subscribe_address | escape }}">Open email app to subscribe</a></p>
-  <p><strong>Confirm your subscription.</strong> Reply to the confirmation email from Google Groups or follow the link in it. If it doesn’t arrive, check your spam folder or <a href="credits.html#contact">contact the organizers</a>.</p>
-  <p>You can also <a href="https://accounts.google.com/AccountChooser?continue={{ group_about_url | url_encode | escape }}">sign in to join with Google Groups</a>.</p>
-  <p>To unsubscribe, send a blank email from the same inbox to <a href="mailto:{{ unsubscribe_address | escape }}">{{ unsubscribe_address | escape }}</a>.</p>
-  {% else %}
-  <p><a class="button button-solid" href="{{ site.email_signup_url | escape }}">Sign up for email announcements</a></p>
+  <p>Get talk dates, Zoom details and schedule changes for free. Enter your email below, click <strong>Subscribe</strong> and check your inbox for a confirmation link from Substack.</p>
+  {% include email-signup.html %}
+  <p>If a new tab opens, check your inbox before submitting again. Look for <strong>Please confirm your subscription</strong> from DC Plus Talks. If it’s missing, check your spam folder or <a href="credits.html#contact">contact the organizers</a>.</p>
+  <p>Substack manages the list. You can unsubscribe at the bottom of any announcement.</p>
   {% endif %}
+  {% if site.google_group and site.google_group != empty %}
+  <details class="legacy-list">
+    <summary>Already subscribed through Google Groups?</summary>
+    <p>Your original subscription is separate. To leave that list, send a blank message from your subscribed address to <a href="mailto:{{ site.google_group | escape }}+unsubscribe@googlegroups.com">{{ site.google_group | escape }}+unsubscribe@googlegroups.com</a>.</p>
+  </details>
   {% endif %}
   <h3>Calendar</h3>
   <p>Subscribe to the seminar calendar and every talk appears in your own calendar, linked to its talk page. Your calendar app picks up new talks and schedule changes on its own, though this can take several hours.</p>
