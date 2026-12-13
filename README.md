@@ -7,7 +7,7 @@ Each seminar has one Markdown file in [_talks](_talks/). GitHub Pages uses it fo
 1. Agree on the title, speaker and time. For a new series, it can help to confirm two or three speakers before advertising a regular schedule.
 2. Open [_talks](_talks/) on GitHub, select **Add file → Create new file**, and choose a short filename using lowercase letters, digits and hyphens, such as `speaker-short-topic.md`. Keep the filename when a talk is rescheduled.
 3. Paste the template below, including both lines of three hyphens. Replace the example values. The required fields are `title`, `speaker` and `start`. Omit any optional fields whose values you do not yet have.
-4. Commit to `main` or merge a pull request. Once the Pages deployment succeeds, open the talk from the schedule and share its address. For the example filename, the permanent path is `/talks/speaker-short-topic/`. The same link works before and after the talk.
+4. Commit to `main` or merge a pull request. Once the Pages deployment succeeds, open the talk from the schedule and select **Copy link** above its title. If your browser blocks clipboard access, copy the address from **Permanent link**. For the example filename, the permanent path is `/talks/speaker-short-topic/`. The same link works before and after the talk.
 
 ```yaml
 ---

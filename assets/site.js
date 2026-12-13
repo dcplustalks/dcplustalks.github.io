@@ -28,6 +28,28 @@
   mobile.addEventListener('change', resize);
   resize();
   if (navigator.clipboard?.writeText) {
+    const copyLink = document.getElementById('copy-talk-link');
+    if (copyLink) {
+      const permalink = document.querySelector('.talk-permalink');
+      const address = permalink.querySelector('input');
+      const label = copyLink.textContent;
+      let resetLabel;
+      permalink.hidden = true;
+      copyLink.hidden = false;
+      copyLink.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(address.value);
+          clearTimeout(resetLabel);
+          copyLink.textContent = 'Link copied';
+          resetLabel = setTimeout(() => { copyLink.textContent = label; }, 2500);
+        } catch {
+          copyLink.hidden = true;
+          permalink.hidden = false;
+          address.focus();
+          address.select();
+        }
+      });
+    }
     for (const copy of document.querySelectorAll('.feed-controls button')) {
       const row = copy.parentElement;
       copy.hidden = false;
