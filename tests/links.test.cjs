@@ -44,6 +44,27 @@ test('the contact page, speaker guide and suggestions share one series inbox', (
   }
 });
 
+test('suggestions require a contact email and keep announcement signup separate', () => {
+  const formPage = main('suggest-talk.html');
+  assert.match(formPage, /href="https:\/\/docs\.google\.com\/forms\/d\/e\/[^"]+\/viewform"/);
+  assert.match(formPage, /your email address is required/i);
+  assert.match(formPage, /without signing in to Google/i);
+  const signupLink = 'href="instructions-audience.html#email-announcements"';
+  assert.equal(formPage.includes(signupLink), main('instructions-audience.html').includes('id="email-announcements"'));
+});
+
+test('Google Groups signup, copied address and unsubscribe all use the same list', () => {
+  const guide = main('instructions-audience.html');
+  if (!guide.includes('Google Groups')) return;
+  const address = guide.match(/<code>([^<]+)\+subscribe@googlegroups\.com<\/code>/)?.[1];
+  assert.ok(address);
+  for (const action of ['subscribe', 'unsubscribe']) {
+    assert.ok(guide.includes(`href="mailto:${address}+${action}@googlegroups.com"`));
+  }
+  assert.match(guide, /confirmation email/i);
+  assert.ok(main('index.html').includes('href="instructions-audience.html#email-announcements"'));
+});
+
 test('the main menu includes Contact and identifies the current page', () => {
   const menu = file => read(file).match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
   const links = [...menu('index.html').matchAll(/href="\/([^"]+)"/g)].map(m => m[1]);

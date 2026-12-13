@@ -41,9 +41,22 @@ Before the talk, share its permanent page and agree with the speaker on recordin
 
 - **Email announcements.** After publishing or rescheduling a talk, an owner or manager sends the title, speaker, date, time zone and permanent talk URL to `dcplustalks-announce@googlegroups.com`. Publishing a talk updates the site, calendar and RSS automatically. Email delivery starts when an organizer sends the announcement. Use **People → Members** in [DC Plus Talks Announcements](https://groups.google.com/g/dcplustalks-announce) to give a fellow organizer the Manager role. Visitors can subscribe or unsubscribe themselves. If the group is renamed, update the group name in `google_group` in [_config.yml](_config.yml) and the sending address in this guide. The website builds the subscription links from that name. To use another provider, clear `google_group` and set `email_signup_url` to the provider’s public signup page.
 - **Calendar and RSS.** Both are generated at publication from the talk files. The [audience guide](instructions-audience.html) has calendar and reader instructions. The JSON at `/data/talks.json` is generated for the browser.
-- **Speaker and topic suggestions.** The [suggestion page](suggest-talk.html) links to the public Google Form. In Google Drive, open **DC Plus Talks — Speaker and topic suggestions** and choose **Responses** to review nominations. In the Responses menu, enable **Get email notifications for new responses** if desired. To let another organizer review nominations, give their account **Editor** access in **Share**.
 - **Series inbox.** Check `dcplustalks@gmail.com` for questions, slides and suggestions, especially before a talk. The [Contact page](https://dcplustalks.github.io/credits.html#contact), [speaker guide](instructions-speakers.html) and [suggestion page](suggest-talk.html) all use `contact_email` in [_config.yml](_config.yml). The Google Group above handles subscriptions separately.
 - **Sharing.** The talk layout builds each page’s title, description and Open Graph tags into the HTML. The series image is `assets/social-card.jpg`.
+
+## Speaker and topic suggestions
+
+In Google Drive, open **DC Plus Talks — Speaker and topic suggestions** and choose **Responses**. To receive alerts, select **More → Get email notifications for new responses**. Use the submitter’s email for follow-up only. Visitors [subscribe to announcements](https://dcplustalks.github.io/instructions-audience.html#email-announcements) separately.
+
+In **Settings → Responses → Collect email addresses**, keep [Responder input](https://support.google.com/docs/answer/139706?hl=en) selected. It requires a typed email on every path without requiring Google sign-in. Google checks the format only. The first question uses [Go to section based on answer](https://support.google.com/docs/answer/141062?hl=en). Each choice should lead to its own section and then to **Submit form**.
+
+| Choice | Required in that section | Optional |
+| --- | --- | --- |
+| Recommend a speaker | Speaker’s name, affiliation and public work email or homepage | Topic and reason for the recommendation |
+| Nominate yourself | Name, affiliation, proposed title or topic and a brief description | — |
+| Suggest a topic | Research topic | Why the topic interests you |
+
+Publish for **Anyone with the link** as a responder. Keep **Limit to 1 response** and **View results summary** off. To add a reviewer, give their account **Editor** access in **Share**. Restrict editors and access to any linked spreadsheet to the organizers reviewing suggestions. After changes, open the [suggestion page](https://dcplustalks.github.io/suggest-talk.html) while signed out and check all three paths. Update [the page text and form link](suggest-talk.html) if the questions or URL change.
 
 ## YouTube and Bluesky
 

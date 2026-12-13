@@ -7,13 +7,13 @@ layout: null
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Recommend a speaker or a topic for the DC Plus Talks seminar.">
+  <meta name="description" content="Recommend a speaker, offer to give a talk or suggest a research topic for DC Plus Talks.">
   <meta property="og:site_name" content="DC Plus Talks">
   <link rel="canonical" href="https://dcplustalks.github.io/suggest-talk.html">
   <meta property="og:url" content="https://dcplustalks.github.io/suggest-talk.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Suggest a talk · DC Plus Talks">
-  <meta property="og:description" content="Recommend a speaker or a topic for the DC Plus Talks seminar.">
+  <meta property="og:description" content="Recommend a speaker, offer to give a talk or suggest a research topic for DC Plus Talks.">
   <meta property="og:image" content="https://dcplustalks.github.io/assets/social-card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -30,13 +30,31 @@ layout: null
   <a class="skip" href="#main">Skip to content</a>
   {% include header.html %}
   <main id="main" tabindex="-1">
-    <header class="page-intro"><div class="wrap"><a class="back-home" href="index.html">DC Plus Talks</a><h1>Suggest a talk</h1><p>Recommend a speaker or topic for the seminar series.</p></div></header>
-    <div class="wrap simple-reading">
+    <header class="page-intro">
+      <div class="wrap">
+        <a class="back-home" href="index.html">DC Plus Talks</a>
+        <h1>Suggest a talk</h1>
+        <p>Recommend a speaker, offer to give a talk or suggest a research topic.</p>
+      </div>
+    </header>
+    <div class="wrap simple-reading contact-options">
       <section class="reading">
         <h2>Send a suggestion</h2>
-        <p>Tell us who you would like to hear from or what you would like a talk to cover. Self-nominations are welcome.</p>
+        <p>Your email address is required so the organizers can follow up. You can submit the form without signing in to Google.</p>
         <p><a class="button button-solid" href="https://docs.google.com/forms/d/e/1FAIpQLSf0bwEcGCJV_Ka7bJMMHSAs6KyfFvtEV8L0WwWiqoaS1Z1rDQ/viewform">Open the suggestion form</a></p>
-        <p>You can submit without signing in. Leave an email address if you would like us to follow up. You can also send suggestions to <a href="mailto:{{ site.contact_email | escape }}">{{ site.contact_email | escape }}</a>.</p>
+        <p>You can also email your suggestion to <a href="mailto:{{ site.contact_email | escape }}">{{ site.contact_email | escape }}</a>.</p>
+        {% assign signup = site.google_group | default: site.email_signup_url %}
+        {% if signup and signup != empty %}
+        <p>To receive talk announcements, <a href="instructions-audience.html#email-announcements">subscribe separately</a>.</p>
+        {% endif %}
+      </section>
+      <section class="reading">
+        <h2>What to include</h2>
+        <ul>
+          <li><strong>Recommend a speaker.</strong> Give their name, affiliation and public work email or homepage. A topic and a reason for your recommendation are optional.</li>
+          <li><strong>Nominate yourself.</strong> Include your name, affiliation, proposed title or topic and a brief description of your talk.</li>
+          <li><strong>Suggest a topic.</strong> Name a research topic. You can add why you would like to hear about it.</li>
+        </ul>
       </section>
     </div>
   </main>

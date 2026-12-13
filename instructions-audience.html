@@ -49,13 +49,15 @@ layout: null
   {% assign subscribe_address = site.google_group | append: '+subscribe@googlegroups.com' %}
   {% assign unsubscribe_address = site.google_group | append: '+unsubscribe@googlegroups.com' %}
   {% assign group_about_url = site.google_group | url_encode | prepend: 'https://groups.google.com/g/' | append: '/about' %}
-  <p>To receive talk announcements, send a blank email to the address below from the inbox you want to subscribe. Follow the instructions in the confirmation email from Google Groups.</p>
+  <p>Get talk announcements, Zoom details and schedule changes by email. Only the organizers can post to the list or see its members.</p>
+  <p>Send a blank email to the address below from the account where you want to receive announcements.</p>
   <div class="feed-controls">
     <code>{{ subscribe_address | escape }}</code>
     <button type="button" hidden>Copy subscription address</button>
     <span role="status"></span>
   </div>
   <p><a class="button button-solid" href="mailto:{{ subscribe_address | escape }}">Open email app to subscribe</a></p>
+  <p><strong>Confirm your subscription.</strong> Reply to the confirmation email from Google Groups or follow the link in it. If it doesn’t arrive, check your spam folder or <a href="credits.html#contact">contact the organizers</a>.</p>
   <p>You can also <a href="https://accounts.google.com/AccountChooser?continue={{ group_about_url | url_encode | escape }}">sign in to join with Google Groups</a>.</p>
   <p>To unsubscribe, send a blank email from the same inbox to <a href="mailto:{{ unsubscribe_address | escape }}">{{ unsubscribe_address | escape }}</a>.</p>
   {% else %}
