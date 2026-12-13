@@ -55,6 +55,8 @@ The [homepage](https://dcplustalks.github.io/#email-announcements) and [audience
 
 ### Other updates
 
+- **Organizers.** Edit the `organizers` list at the top of [credits.html](credits.html). Each entry has a name, affiliation and public HTTPS homepage. Keep personal forwarding addresses private.
+- **Inbox filters.** The contact, speaker and suggestion links prefill “DC Plus Talks inquiry”, “DC Plus Talks slides” and “DC Plus Talks suggestion”. Keep Gmail’s global forwarding off. Use [a separate filter for each verified destination](https://support.google.com/mail/answer/10957?hl=en) and review the inbox for messages with different subjects. Keep these filters in sync with the links and remove departing recipients’ filters and forwarding addresses at handover.
 - **Calendar and RSS.** Both are generated at publication from the talk files. The [audience guide](instructions-audience.html) has calendar and reader instructions. The JSON at `/data/talks.json` is generated for the browser.
 - **Series inbox.** Check `dcplustalks@gmail.com` for questions, slides and suggestions, especially before a talk. The [Contact page](https://dcplustalks.github.io/credits.html#contact), [speaker guide](instructions-speakers.html) and [suggestion page](suggest-talk.html) all use `contact_email` in [_config.yml](_config.yml). If it changes, also update the Substack welcome email.
 - **Sharing.** The talk layout builds each page’s title, description and Open Graph tags into the HTML. The series image is `assets/social-card.jpg`.

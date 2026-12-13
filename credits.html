@@ -1,5 +1,18 @@
 ---
 layout: null
+organizers:
+  - name: Sriram V. Pemmaraju
+    affiliation: University of Iowa
+    homepage: https://cs.uiowa.edu/people/sriram-pemmaraju
+  - name: Gopal Pandurangan
+    affiliation: University of Houston
+    homepage: https://sites.google.com/site/gopalpandurangan/
+  - name: Peter Robinson
+    affiliation: Augusta University
+    homepage: https://pwrobinson.github.io/
+  - name: Hongyan Ji
+    affiliation: University of Iowa
+    homepage: https://hongyanji.github.io/
 ---
 <!doctype html>
 <html lang="en">
@@ -34,9 +47,20 @@ layout: null
       <div class="wrap">
         <a class="back-home" href="index.html">DC Plus Talks</a>
         <h1>Contact the organizers</h1>
-        <p>For questions about a talk, Zoom access or a recording, email <a href="mailto:{{ site.contact_email | escape }}">{{ site.contact_email | escape }}</a>.</p>
+        <p>For questions about a talk, Zoom access or a recording, email <a href="mailto:{{ site.contact_email | escape }}?subject=DC%20Plus%20Talks%20inquiry">{{ site.contact_email | escape }}</a>.</p>
       </div>
     </header>
+    <section class="wrap organizers" aria-labelledby="organizers">
+      <h2 class="section-title" id="organizers">Organizers</h2>
+      <ul class="organizer-list">
+        {% for organizer in page.organizers %}
+        <li>
+          <a href="{{ organizer.homepage | escape }}">{{ organizer.name | escape }}</a>
+          <span>{{ organizer.affiliation | escape }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
     <div class="wrap simple-reading contact-options">
       <section class="reading">
         <h2>Speaker suggestions</h2>

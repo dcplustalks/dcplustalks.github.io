@@ -31,16 +31,35 @@ test('the archive and audience guide link to the same public profiles as the foo
   assert.ok(guide.includes('href="credits.html#contact"'));
 });
 
-test('the contact page, speaker guide and suggestions share one series inbox', () => {
+test('the contact page links each organizer to an academic homepage', () => {
+  const contact = main('credits.html');
+  assert.match(contact, /<h2[^>]*id="organizers">Organizers<\/h2>/);
+  const roster = contact.match(/<ul class="organizer-list">([\s\S]*?)<\/ul>/)?.[1];
+  assert.ok(roster);
+  const entries = [...roster.matchAll(/<li>([\s\S]*?)<\/li>/g)];
+  assert.ok(entries.length > 0);
+  const pages = new Set();
+  for (const [, entry] of entries) {
+    const url = entry.match(/<a href="(https:\/\/[^"]+)">[^<]+<\/a>/)?.[1];
+    assert.ok(url && new URL(url).hostname);
+    assert.match(entry, /<span>[^<]+<\/span>/);
+    pages.add(url);
+  }
+  assert.equal(pages.size, entries.length);
+});
+
+test('the three contact links share one series inbox with distinct seminar subjects', () => {
   const contact = main('credits.html');
   assert.ok(contact.includes('id="contact"'));
-  const mailbox = contact.match(/href="mailto:([^"]+)"/)?.[1];
+  const mailbox = contact.match(/href="mailto:([^"?]+)\?/)?.[1];
   assert.match(mailbox, /^[^@\s]+@[^@\s]+\.[^@\s]+$/);
   assert.doesNotMatch(mailbox, /@googlegroups\.com$/);
-  for (const file of ['credits.html', 'instructions-speakers.html', 'suggest-talk.html']) {
+  const subjects = {'credits.html': 'inquiry', 'instructions-speakers.html': 'slides', 'suggest-talk.html': 'suggestion'};
+  for (const [file, topic] of Object.entries(subjects)) {
     const body = main(file);
-    assert.deepEqual(body.match(/mailto:[^"]+/g), [`mailto:${mailbox}`], file);
-    assert.ok(body.includes(`href="mailto:${mailbox}">${mailbox}</a>`), file);
+    const link = `mailto:${mailbox}?subject=${encodeURIComponent('DC Plus Talks ' + topic)}`;
+    assert.deepEqual(body.match(/mailto:[^"]+/g), [link], file);
+    assert.ok(body.includes(`href="${link}">${mailbox}</a>`), file);
   }
 });
 

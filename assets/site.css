@@ -183,6 +183,11 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .reading li {padding-left: .2rem; margin-block: .7rem;}
 .reading li::marker {color: var(--accent);}
 #contact a[href^="mailto:"] {font-weight: 600; overflow-wrap: anywhere;}
+.organizers {padding-block: clamp(1.8rem, 4vw, 3rem); border-bottom: 1px solid var(--line);}
+.organizer-list {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; list-style: none; margin: 0; padding: 0;}
+.organizer-list li {border-top: 2px solid var(--accent); padding-top: .8rem; overflow-wrap: anywhere;}
+.organizer-list a {display: inline-block; font-size: 1.12rem; font-weight: 600; padding-block: .18rem;}
+.organizer-list span {display: block; font-size: .95rem; color: var(--muted);}
 .contact-options {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 2.5rem;}
 .simple-reading {padding-block: 3rem 4.5rem;}
 .guide-link {margin-top: 1.35rem;}
@@ -231,6 +236,7 @@ details summary {cursor: pointer; font-weight: 600; color: var(--link);}
 .page-intro .time-note {font-size: .85rem; margin-top: .3rem;}
 #talk-detail,.page-intro h1 {overflow-wrap: anywhere;}
 @media (max-width: 65rem) {
+  .organizer-list {grid-template-columns: repeat(2, minmax(0, 1fr));}
   .wrap {width: min(100% - 3.5rem, 65rem);}
   .hero-inner {min-height: 26rem;}
   .hero h1 {font-size: clamp(3.35rem,6.9vw,4.7rem);}
@@ -275,6 +281,12 @@ details summary {cursor: pointer; font-weight: 600; color: var(--link);}
   .contents {border-top: none; padding: 0 0 1rem; border-bottom: 1px solid var(--line);}
   .contents a {display: inline-block; margin-right: .9rem;}
   .page-intro {padding: 1.75rem 0 2rem;}
+}
+@media (max-width: 34rem) {
+  .organizer-list {grid-template-columns: 1fr; gap: 1rem;}
+  .organizer-list li {border-top: 1px solid var(--line); padding-top: .7rem;}
+  .organizer-list li:first-child {border-top: 2px solid var(--accent);}
+  .organizers + .contact-options {padding-block: 1.85rem 2.5rem; gap: 1.85rem;}
 }
 @media (max-width: 23rem) {
   .wrap {width: calc(100% - 1.75rem);}
