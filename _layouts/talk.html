@@ -38,21 +38,7 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <a class="brand" aria-label="DC Plus Talks home" href="{{ '/' | relative_url }}"><span class="monogram" aria-hidden="true">dc<sup>+</sup></span><span>DC Plus Talks</span></a>
-      <button hidden id="menu-button" class="menu-button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
-      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
-        <a href="{{ '/next-talk.html' | relative_url }}">Upcoming talks</a>
-        <a href="{{ '/past-talks.html' | relative_url }}">Past talks</a>
-        <a href="{{ '/instructions-audience.html' | relative_url }}">Audience</a>
-        <a href="{{ '/instructions-speakers.html' | relative_url }}">Speakers</a>
-        <a href="{{ '/credits.html' | relative_url }}">Organizers</a>
-        <a href="{{ '/suggest-talk.html' | relative_url }}" class="suggest">Suggest a talk</a>
-      </nav>
-      <button hidden id="theme-button" class="theme-button" aria-label="Toggle dark mode" title="Toggle dark mode"><span class="theme-symbol" aria-hidden="true"></span></button>
-    </div>
-  </header>
+  {% include header.html %}
   <main id="main" tabindex="-1">
     <header class="page-intro">
       <div class="wrap">

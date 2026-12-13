@@ -28,28 +28,14 @@ layout: null
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <a class="brand" aria-label="DC Plus Talks home" href="index.html"><span class="monogram" aria-hidden="true">dc<sup>+</sup></span><span>DC Plus Talks</span></a>
-      <button hidden id="menu-button" class="menu-button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
-      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
-          <a href="next-talk.html">Upcoming talks</a>
-          <a href="past-talks.html">Past talks</a>
-          <a href="instructions-audience.html">Audience</a>
-          <a href="instructions-speakers.html" aria-current="page">Speakers</a>
-          <a href="credits.html">Organizers</a>
-          <a href="suggest-talk.html" class="suggest">Suggest a talk</a>
-      </nav>
-      <button hidden id="theme-button" class="theme-button" aria-label="Toggle dark mode" title="Toggle dark mode"><span class="theme-symbol" aria-hidden="true"></span></button>
-    </div>
-  </header>
+  {% include header.html %}
   <main id="main" tabindex="-1">
     <header class="page-intro"><div class="wrap"><a class="back-home" href="index.html">DC Plus Talks</a><h1>Speaker guide</h1><p>Practical information for preparing and presenting a DC Plus talk.</p></div></header>
     <div class="wrap reading-layout"><aside class="contents"><h2>On this page</h2><a href="#practical-instructions">Practical instructions</a><a href="#recommended-equipment">Test your setup</a><a href="#general-advice-for-speakers">General advice for speakers</a></aside><div class="reading"><section id="practical-instructions">
 <h2>Practical instructions</h2>
 <ul>
 <li> <strong>Connect early.</strong> Please join the Zoom meeting at least <strong>30 minutes</strong> before the scheduled start time. We use this time to test audio, video, screen sharing, and to answer any last-minute questions. Once everything is working, you are welcome to step away and return just before the talk starts. </li>
-<li> <strong>Slides in advance.</strong> Reply to your invitation email with your slides or a shareable link a few days before the talk. Let the host know whether the slides may be posted publicly. If you need the host’s contact details, <a href="mailto:gpandurangan@uh.edu">email Gopal Pandurangan</a>. </li>
+<li> <strong>Slides in advance.</strong> A few days before the talk, send your slides or a shareable link by replying to your invitation or emailing <a href="mailto:{{ site.contact_email | escape }}">{{ site.contact_email | escape }}</a>. Let the host know whether the slides may be posted publicly. </li>
 <li> <strong>Talk length.</strong> A typical DC Plus talk is about <strong>50 minutes</strong>, followed by questions. If you have additional technical material that goes beyond this, we can take questions, let attendees leave if they wish, and then continue with a more technical “after-session.” </li>
 <li> <strong>Pointer.</strong> Please use your mouse cursor as a “laser pointer” when highlighting parts of your slides. This tends to be more visible on camera than a hardware laser pointer. </li>
 </ul>

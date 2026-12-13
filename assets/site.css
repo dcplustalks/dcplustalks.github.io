@@ -140,7 +140,7 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .guides {padding: 2.75rem 0 3.5rem; border-top: 1px solid var(--line); background: var(--tint);}
 .guide-grid {display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem;}
 .guide-grid a {color: var(--ink); text-decoration: none; display: block; border-top: 1px solid var(--line); padding-top: 1rem;}
-.guide-grid a:hover h3,.people a:hover {text-decoration: underline;}
+.guide-grid a:hover h3 {text-decoration: underline;}
 .guide-mark {font: normal 1.35rem/1 var(--sans); color: var(--link);}
 .guide-grid h3 {font-size: 1.65rem; margin: .45rem 0 .4rem;}
 .footer {padding-top: 2rem; border-top: 1px solid var(--line); background: var(--paper);}
@@ -171,10 +171,8 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .reading ul {padding-left: 1.45rem; margin-block: .7rem 0;}
 .reading li {padding-left: .2rem; margin-block: .7rem;}
 .reading li::marker {color: var(--accent);}
-.reading .people {list-style: none; padding: 0;}
-.people li {padding: .65rem 0; border-bottom: 1px solid var(--line);}
-.people a {font: 500 1.55rem/1.4 var(--display);}
-.people span {display: block; color: var(--muted);}
+#contact a[href^="mailto:"] {font-weight: 600; overflow-wrap: anywhere;}
+.contact-options {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 2.5rem;}
 .simple-reading {padding-block: 3rem 4.5rem;}
 .guide-link {margin-top: 1.35rem;}
 .talk-card {margin-bottom: 1rem; overflow-wrap: anywhere;}

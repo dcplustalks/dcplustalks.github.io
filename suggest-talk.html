@@ -28,21 +28,7 @@ layout: null
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <a class="brand" aria-label="DC Plus Talks home" href="index.html"><span class="monogram" aria-hidden="true">dc<sup>+</sup></span><span>DC Plus Talks</span></a>
-      <button hidden id="menu-button" class="menu-button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
-      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
-          <a href="next-talk.html">Upcoming talks</a>
-          <a href="past-talks.html">Past talks</a>
-          <a href="instructions-audience.html">Audience</a>
-          <a href="instructions-speakers.html">Speakers</a>
-          <a href="credits.html">Organizers</a>
-          <a href="suggest-talk.html" aria-current="page" class="suggest">Suggest a talk</a>
-      </nav>
-      <button hidden id="theme-button" class="theme-button" aria-label="Toggle dark mode" title="Toggle dark mode"><span class="theme-symbol" aria-hidden="true"></span></button>
-    </div>
-  </header>
+  {% include header.html %}
   <main id="main" tabindex="-1">
     <header class="page-intro"><div class="wrap"><a class="back-home" href="index.html">DC Plus Talks</a><h1>Suggest a talk</h1><p>Recommend a speaker or topic for the seminar series.</p></div></header>
     <div class="wrap simple-reading">
@@ -50,7 +36,7 @@ layout: null
         <h2>Send a suggestion</h2>
         <p>Tell us who you would like to hear from or what you would like a talk to cover. Self-nominations are welcome.</p>
         <p><a class="button button-solid" href="https://docs.google.com/forms/d/e/1FAIpQLSf0bwEcGCJV_Ka7bJMMHSAs6KyfFvtEV8L0WwWiqoaS1Z1rDQ/viewform">Open the suggestion form</a></p>
-        <p>You can submit without signing in. Leave an email address if you would like us to follow up, or email Gopal Pandurangan directly at <a href="mailto:gpandurangan@uh.edu">gpandurangan@uh.edu</a>.</p>
+        <p>You can submit without signing in. Leave an email address if you would like us to follow up. You can also send suggestions to <a href="mailto:{{ site.contact_email | escape }}">{{ site.contact_email | escape }}</a>.</p>
       </section>
     </div>
   </main>

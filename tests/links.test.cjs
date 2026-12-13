@@ -31,11 +31,25 @@ test('the archive and audience guide link to the same public profiles as the foo
   assert.ok(guide.includes('href="credits.html#contact"'));
 });
 
-test('the contact section shows the same mailbox its email link opens', () => {
-  const organizers = main('credits.html');
-  const contact = organizers.match(/<section id="contact">([\s\S]*?)<\/section>/)?.[1];
-  const mailbox = contact?.match(/href="mailto:([^"]+)"/)?.[1];
+test('the contact page, speaker guide and suggestions share one series inbox', () => {
+  const contact = main('credits.html');
+  assert.ok(contact.includes('id="contact"'));
+  const mailbox = contact.match(/href="mailto:([^"]+)"/)?.[1];
   assert.match(mailbox, /^[^@\s]+@[^@\s]+\.[^@\s]+$/);
-  assert.ok(contact.includes(`href="mailto:${mailbox}">${mailbox}</a>`));
   assert.doesNotMatch(mailbox, /@googlegroups\.com$/);
+  for (const file of ['credits.html', 'instructions-speakers.html', 'suggest-talk.html']) {
+    const body = main(file);
+    assert.deepEqual(body.match(/mailto:[^"]+/g), [`mailto:${mailbox}`], file);
+    assert.ok(body.includes(`href="mailto:${mailbox}">${mailbox}</a>`), file);
+  }
+});
+
+test('the main menu includes Contact and identifies the current page', () => {
+  const menu = file => read(file).match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
+  const links = [...menu('index.html').matchAll(/href="\/([^"]+)"/g)].map(m => m[1]);
+  assert.ok(links.includes('credits.html'));
+  for (const file of links) {
+    const active = [...menu(file).matchAll(/href="\/([^"]+)" aria-current="page"/g)];
+    assert.deepEqual(active.map(m => m[1]), [file]);
+  }
 });
