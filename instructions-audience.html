@@ -49,11 +49,25 @@ layout: null
     <div class="wrap reading-layout"><aside class="contents"><h2>On this page</h2><a href="#subscribe">Talk subscriptions</a><a href="#tuning-in">Tuning in</a><a href="#joining-the-live-zoom-talk">Joining the live Zoom talk</a></aside><div class="reading">
 <section id="subscribe">
   <h2>Talk subscriptions</h2>
-  {% if site.email_signup_url and site.email_signup_url != empty %}
+  {% assign signup = site.google_group | default: site.email_signup_url %}
+  {% if signup and signup != empty %}
   <h3 id="email-announcements">Email announcements</h3>
-  <p>Get upcoming talks and schedule changes in your inbox. Send a blank email from the address where you want to receive announcements, then follow the instructions in the confirmation email.</p>
-  <p><a class="button button-solid" href="mailto:dcplustalks-announce+subscribe@googlegroups.com">Subscribe by email</a></p>
-  <p>You can also <a href="{{ site.email_signup_url | escape }}">join through Google Groups</a>. To <a href="mailto:dcplustalks-announce+unsubscribe@googlegroups.com">unsubscribe by email</a>, send from the same address.</p>
+  {% if site.google_group and site.google_group != empty %}
+  {% assign subscribe_address = site.google_group | append: '+subscribe@googlegroups.com' %}
+  {% assign unsubscribe_address = site.google_group | append: '+unsubscribe@googlegroups.com' %}
+  {% assign group_about_url = site.google_group | url_encode | prepend: 'https://groups.google.com/g/' | append: '/about' %}
+  <p>To receive talk announcements, send a blank email to the address below from the inbox you want to subscribe. Follow the instructions in the confirmation email from Google Groups.</p>
+  <div class="feed-controls">
+    <code>{{ subscribe_address | escape }}</code>
+    <button type="button" hidden>Copy subscription address</button>
+    <span role="status"></span>
+  </div>
+  <p><a class="button button-solid" href="mailto:{{ subscribe_address | escape }}">Open email app to subscribe</a></p>
+  <p>You can also <a href="https://accounts.google.com/AccountChooser?continue={{ group_about_url | url_encode | escape }}">sign in to join with Google Groups</a>.</p>
+  <p>To unsubscribe, send a blank email from the same inbox to <a href="mailto:{{ unsubscribe_address | escape }}">{{ unsubscribe_address | escape }}</a>.</p>
+  {% else %}
+  <p><a class="button button-solid" href="{{ site.email_signup_url | escape }}">Sign up for email announcements</a></p>
+  {% endif %}
   {% endif %}
   <h3>Calendar</h3>
   <p>Subscribe to the seminar calendar and every talk appears in your own calendar, linked to its talk page. Your calendar app picks up new talks and schedule changes on its own, though this can take several hours.</p>

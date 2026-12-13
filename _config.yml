@@ -1,7 +1,9 @@
 url: https://dcplustalks.github.io
 timezone: UTC
-# Public Google Group for seminar announcements.
-email_signup_url: "https://groups.google.com/g/dcplustalks-announce"
+# The group name before @googlegroups.com.
+google_group: "dcplustalks-announce"
+# For another mailing list provider, clear google_group and enter its public signup URL here.
+email_signup_url: ""
 future: true
 
 collections:

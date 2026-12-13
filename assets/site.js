@@ -27,7 +27,6 @@
   });
   mobile.addEventListener('change', resize);
   resize();
-  // Each copy button copies the address shown in its own row: the calendar or the RSS feed.
   if (navigator.clipboard?.writeText) {
     for (const copy of document.querySelectorAll('.feed-controls button')) {
       const row = copy.parentElement;

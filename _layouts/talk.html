@@ -1,6 +1,9 @@
 {%- assign talk_id = page.url | split: "/" | last -%}
-{%- assign end = page.end | default: page.start -%}
-{%- assign end_epoch = end | date: "%s" | plus: 0 -%}
+{%- if page.end -%}
+  {%- assign end_epoch = page.end | date: "%s" | plus: 0 -%}
+{%- else -%}
+  {%- assign end_epoch = page.start | date: "%s" | plus: 3600 -%}
+{%- endif -%}
 {%- assign build_epoch = site.time | date: "%s" | plus: 0 -%}
 {%- capture description -%}
 {{ page.speaker }}{% if page.affiliation %} ({{ page.affiliation }}){% endif %} · {{ page.start | date: '%s' | date: "%B %-d, %Y at %H:%M UTC" }}{% if page.abstract %} — {{ page.abstract | strip_newlines | truncate: 150 }}{% endif %}
@@ -74,7 +77,7 @@
               {%- if field == "zoom" or field == "calendar" or href contains ":" or href contains ".." or href contains "\\" or first == "/" -%}{%- continue -%}{%- endif -%}
               {%- assign href = href | relative_url -%}
             {%- endif -%}
-            <a class="button {% if field == 'zoom' %}button-solid{% else %}button-quiet{% endif %}" href="{{ href | escape }}"{% if field == "zoom" %} data-zoom-until="{{ end | date_to_xmlschema }}"{% endif %}>{% if field == "zoom" %}Join on Zoom{% else %}{{ field | capitalize }}{% endif %}</a>
+            <a class="button {% if field == 'zoom' %}button-solid{% else %}button-quiet{% endif %}" href="{{ href | escape }}"{% if field == "zoom" %} data-zoom-until="{{ end_epoch | date: '%Y-%m-%dT%H:%M:%S%:z' }}"{% endif %}>{% if field == "zoom" %}Join on Zoom{% else %}{{ field | capitalize }}{% endif %}</a>
           {%- endfor %}
         </div>
         <div data-calendar-actions="{{ talk_id | escape }}"></div>

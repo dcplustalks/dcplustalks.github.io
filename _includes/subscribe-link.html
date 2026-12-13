@@ -1,4 +1,5 @@
-{%- if site.email_signup_url and site.email_signup_url != empty -%}
+{%- assign signup = site.google_group | default: site.email_signup_url -%}
+{%- if signup and signup != empty -%}
 <a class="{{ include.class }}" href="instructions-audience.html#email-announcements">Get email announcements</a>
 {%- else -%}
 <a class="{{ include.class }}" href="instructions-audience.html#subscribe">Subscribe to the calendar</a>

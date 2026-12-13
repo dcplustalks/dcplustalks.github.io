@@ -51,11 +51,15 @@
     return talk;
   }
 
+  function endTime(talk) {
+    return talk.end ? Date.parse(talk.end) : Date.parse(talk.start) + 60 * 60 * 1000;
+  }
+
   function divideTalks(talks, now) {
     const ordered = [...talks].sort((left, right) => Date.parse(left.start) - Date.parse(right.start));
     const upcoming = [], past = [];
     for (const talk of ordered) {
-      (Date.parse(talk.end || talk.start) > now ? upcoming : past).push(talk);
+      (endTime(talk) > now ? upcoming : past).push(talk);
     }
     return {upcoming, past: past.reverse()};
   }
@@ -95,9 +99,8 @@
     const lines = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//DC Plus Talks//Seminar//EN',
       'BEGIN:VEVENT', 'UID:' + talk.id + '@dcplustalks.org', 'DTSTAMP:' + icsTime(Date.now()),
-      'DTSTART:' + icsTime(talk.start),
+      'DTSTART:' + icsTime(talk.start), 'DTEND:' + icsTime(endTime(talk)),
     ];
-    if (talk.end) lines.push('DTEND:' + icsTime(talk.end));
     const description = [talk.speaker, talk.affiliation, talk.abstract, talk.zoom].filter(Boolean).join('\n\n');
     lines.push('SUMMARY:' + icsText(talk.title), 'DESCRIPTION:' + icsText(description),
       'URL:' + talkURL(talk), 'END:VEVENT', 'END:VCALENDAR');
@@ -105,10 +108,8 @@
   }
 
   function googleCalendarURL(talk) {
-    // Google Calendar requires an end time, so a talk without one is entered as one hour long.
-    const end = talk.end || Date.parse(talk.start) + 3600000;
     const details = [byline(talk), talkURL(talk), talk.zoom && 'Zoom: ' + talk.zoom].filter(Boolean).join('\n\n');
-    const query = new URLSearchParams({action: 'TEMPLATE', text: talk.title, dates: icsTime(talk.start) + '/' + icsTime(end), details});
+    const query = new URLSearchParams({action: 'TEMPLATE', text: talk.title, dates: icsTime(talk.start) + '/' + icsTime(endTime(talk)), details});
     return 'https://calendar.google.com/calendar/render?' + query;
   }
 
@@ -145,7 +146,7 @@
   }
 
   function dayContains(talk, date) {
-    const start = new Date(talk.start).getTime(), end = talk.end ? Date.parse(talk.end) : start + 1;
+    const start = Date.parse(talk.start), end = endTime(talk);
     const first = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
     const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
     return start < next && end > first;
@@ -327,7 +328,7 @@
         if (active) {
           if (focus) button.focus();
           info.replaceChildren(el('h3', localDateString(date)));
-          for (const talk of scheduled) info.append(renderCard(talk, {past: Date.parse(talk.end || talk.start) <= Date.now(), heading: 'h4'}));
+          for (const talk of scheduled) info.append(renderCard(talk, {past: endTime(talk) <= Date.now(), heading: 'h4'}));
           if (!scheduled.length) info.append(el('p', 'No talks scheduled for this day.'));
         }
       }
@@ -347,9 +348,9 @@
     return response.json();
   }
 
-  function empty(message, detail, target, label) {
+  function empty(heading, message, detail, target, label) {
     const section = el('div', '', 'schedule-empty');
-    section.append(el('h3', message), el('p', detail));
+    section.append(el(heading, message), el('p', detail));
     if (target) section.append(link(label, target));
     return section;
   }
@@ -388,7 +389,7 @@
     }
     if (eventActions) {
       const talk = records.find(record => record.id === eventActions.dataset.calendarActions);
-      if (talk && Date.parse(talk.end || talk.start) > now) eventActions.replaceChildren(calendarActions(talk));
+      if (talk && endTime(talk) > now) eventActions.replaceChildren(calendarActions(talk));
       return;
     }
     const {upcoming, past: previous} = divideTalks(records, now);
@@ -400,16 +401,17 @@
         container.append(el('p', 'The talk schedule could not be loaded. Please reload this page.'));
         continue;
       }
+      const heading = container === home ? 'h3' : 'h2';
       if (omitted) container.append(el('p', 'Some entries could not be loaded.'));
       if (container === home && entries.length) {
         showHomeSchedule(home, entries);
       } else {
-        for (const talk of entries) container.append(renderCard(talk, {past: container === past}));
+        for (const talk of entries) container.append(renderCard(talk, {past: container === past, heading}));
       }
       if (entries.length || omitted) continue;
-      if (container === past) container.append(empty('No past talks yet', 'Talks will appear here after they take place, with any published slides and recordings.'));
-      else if (previous.length) container.append(empty('Next talk to be announced', pending, 'past-talks.html', 'Browse past talks'));
-      else container.append(empty('Next talk to be announced', pending));
+      if (container === past) container.append(empty(heading, 'No past talks yet', 'Talks will appear here after they take place, with any published slides and recordings.'));
+      else if (previous.length) container.append(empty(heading, 'Next talk to be announced', pending, 'past-talks.html', 'Browse past talks'));
+      else container.append(empty(heading, 'Next talk to be announced', pending));
     }
     const archiveLink = document.querySelector('[data-archive-link]');
     if (archiveLink && previous.length) {

@@ -52,14 +52,24 @@ test('live talks remain upcoming until their end; oldest finished talks appear l
   const next = {...base, start:'2026-02-13T09:00Z'};
   const old = {...base, start:'2026-02-01T02:00Z'};
   const now = Date.parse('2026-02-12T17:00Z');
-  assert.deepEqual(divideTalks([old, live, next, base], now), {upcoming:[live,next], past:[base,old]});
+  assert.deepEqual(divideTalks([old, live, next, base], now), {upcoming:[live,base,next], past:[old]});
   assert.deepEqual(divideTalks([live], Date.parse(live.end)).past, [live]);
+});
+
+test('a talk without an end remains open for one elapsed hour, including across a clock change', () => {
+  const talk = {...base, start:'2026-03-08T01:30:00-05:00'};
+  const finish = Date.parse('2026-03-08T03:30:00-04:00');
+  assert.deepEqual(divideTalks([talk], finish - 1).upcoming, [talk]);
+  assert.deepEqual(divideTalks([talk], finish).past, [talk]);
+  assert.match(ics(talk), /DTSTART:20260308T063000Z\r\nDTEND:20260308T073000Z/);
+  assert.equal(new URL(googleCalendarURL(talk)).searchParams.get('dates'), '20260308T063000Z/20260308T073000Z');
 });
 
 test('a midnight end belongs exclusively to the preceding calendar day', () => {
   const overnight = {...base, start:new Date(2026, 2, 6, 23, 30).toISOString(), end:new Date(2026, 2, 7, 0, 0).toISOString()};
   assert.equal(dayContains(overnight, new Date(2026, 2, 6)), true);
   assert.equal(dayContains(overnight, new Date(2026, 2, 7)), false);
+  assert.equal(dayContains({...base, start:overnight.start}, new Date(2026, 2, 7)), true, 'the default hour crosses midnight');
   assert.equal(dayContains({...overnight, end:new Date(2026, 2, 7, 1, 0).toISOString()}, new Date(2026, 2, 7)), true);
 });
 

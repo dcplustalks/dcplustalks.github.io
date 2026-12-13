@@ -81,7 +81,7 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .theme-button {width: 2.65rem; flex: 0 0 2.65rem;}
 .theme-button:hover,.menu-button:hover {background: var(--tint);}
 .theme-symbol {width: 1.08rem; height: 1.08rem; border-radius: 50%; border: 1.6px solid currentColor; background: linear-gradient(90deg,currentColor 50%,transparent 50%); transform: rotate(-25deg);}
-.hero {background: var(--hero); color: #faf8f1; overflow: hidden;}
+.hero {--focus: #f5b58b; background: var(--hero); color: #faf8f1; overflow: hidden;}
 .hero-inner {display: grid; grid-template-columns: 1fr .98fr; align-items: center; min-height: 29rem; position: relative;}
 .hero-copy {padding: clamp(2.75rem, 4.2vw, 4.5rem) 0; position: relative; z-index: 1;}
 .overline,.section-kicker {display: flex; align-items: center; gap: .7rem; text-transform: uppercase; font: 650 .78rem/1.5 var(--sans); letter-spacing: .135em;}
@@ -103,13 +103,13 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .button-quiet:hover {background: var(--tint);}
 /* lighten: the artwork's own navy backdrop takes on whatever hero color is behind it, including the lighter dark-mode one. */
 .hero-art {width: 109%; max-width: none; height: auto; display: block; justify-self: center; pointer-events: none; mix-blend-mode: lighten; mask-image: linear-gradient(to right,transparent,black 7%,black 96%,transparent);}
-.section-title,.reading h2,.series-note h3,.guide-grid h3,.schedule-empty h3,.talk-card h3,.calendar-header h2 {font-family: var(--display); font-weight: 500; letter-spacing: -.035em;}
+.section-title,.reading h2,.series-note h3,.guide-grid h3,.schedule-empty :is(h2,h3),.talk-card :is(h2,h3),.calendar-header h2 {font-family: var(--display); font-weight: 500; letter-spacing: -.035em;}
 .section-title {font-size: clamp(2.25rem, 3vw, 3rem); margin: 0 0 1.6rem;}
 .schedule-layout {display: grid; grid-template-columns: 1fr .85fr; gap: clamp(3rem, 7vw, 7rem); align-items: start; padding-block: clamp(2.5rem, 4.2vw, 4.1rem);}
 .schedule-layout > *,.reading-layout > * {min-width: 0;}
 .schedule-empty,.talk-card {position: relative; padding: 1.45rem 1.6rem; border: 1px solid var(--line); background: var(--surface); border-radius: .25rem;}
 .schedule-empty {border-top: 3px solid var(--accent);}
-.schedule-empty h3,.talk-card h3 {font-size: 1.85rem; margin: 0;}
+.schedule-empty :is(h2,h3),.talk-card :is(h2,h3) {font-size: 1.85rem; margin: 0;}
 .schedule-empty p,.series-note p,.guide-grid p,.talk-meta,.talk-speaker,.calendar-details p {color: var(--muted);}
 .schedule-empty p {margin-top: .65rem; max-width: 34rem;}
 .schedule-empty a {display: inline-block; margin-top: .85rem; font-weight: 600;}
@@ -159,10 +159,9 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .contents a {display: block; padding-block: .45rem; font-size: .94rem; line-height: 1.4;}
 /* About 75 characters per line in the body font. */
 .reading {max-width: 35rem; overflow-wrap: break-word;}
-.reading h2 {font-size: clamp(2rem,3.5vw,2.6rem); margin-bottom: .9rem;}
-/* :where() keeps this prose rule from overriding headings inside talk cards. */
+/* Prose heading sizes yield to the headings inside schedule cards. */
+:where(.reading) h2 {font-size: clamp(2rem,3.5vw,2.6rem); margin-bottom: .9rem;}
 :where(.reading) h3 {font-size: 1.2rem; margin: 1.6rem 0 .6rem;}
-.reading .schedule-empty h3 {margin: 0; font-size: 1.85rem;}
 .reading section + section {margin-top: 2.55rem; padding-top: 2.1rem; border-top: 1px solid var(--line);}
 .reading p + p,.reading p + .button {margin-top: 1rem;}
 .reading ul {padding-left: 1.45rem; margin-block: .7rem 0;}
