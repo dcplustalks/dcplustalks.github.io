@@ -1,0 +1,35 @@
+{%- comment -%}
+Escape TEXT before folding the full content line. URL encoding gives the UTF-8
+width of each character so a continued line fits within 75 octets (RFC 5545).
+{%- endcomment -%}
+{%- assign lf = '%0A' | url_decode -%}
+{%- assign cr = '%0D' | url_decode -%}
+{%- assign crlf = '%0D%0A' | url_decode -%}
+{%- assign slash = '%5C' | url_decode -%}
+{%- assign raw = include.value | replace: crlf, lf | replace: cr, lf -%}
+{%- capture line -%}
+  {{- include.name -}}:
+  {%- if include.name == 'SUMMARY' or include.name == 'DESCRIPTION' or include.name == 'LOCATION' -%}
+    {%- assign characters = raw | split: '' -%}
+    {%- for character in characters -%}
+      {%- case character -%}
+        {%- when lf -%}{{ slash }}n
+        {%- when slash, ',', ';' -%}{{ slash }}{{ character }}
+        {%- else -%}{{ character }}
+      {%- endcase -%}
+    {%- endfor -%}
+  {%- else -%}
+    {{- raw -}}
+  {%- endif -%}
+{%- endcapture -%}
+{%- assign used = 0 -%}
+{%- assign characters = line | split: '' -%}
+{%- for character in characters -%}
+  {%- assign width = character | url_encode | size | divided_by: 3 | at_least: 1 -%}
+  {%- assign used = used | plus: width -%}
+  {%- if used > 75 -%}
+    {{- crlf -}}{{- ' ' -}}
+    {%- assign used = width | plus: 1 -%}
+  {%- endif -%}
+  {{- character -}}
+{%- endfor -%}

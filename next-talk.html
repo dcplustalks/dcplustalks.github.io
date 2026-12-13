@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,6 +9,8 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Upcoming DC Plus Talks, joining information and the events calendar.">
   <meta property="og:site_name" content="DC Plus Talks">
+  <link rel="canonical" href="https://dcplustalks.github.io/next-talk.html">
+  <meta property="og:url" content="https://dcplustalks.github.io/next-talk.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Upcoming talks · DC Plus Talks">
   <meta property="og:description" content="Upcoming DC Plus Talks, joining information and the events calendar.">
@@ -43,7 +48,7 @@
   <main id="main" tabindex="-1">
     <header class="page-intro"><div class="wrap"><a class="back-home" href="index.html">DC Plus Talks</a><h1>Upcoming talks</h1><p>Abstracts, joining details and calendar links. Times are shown in your time zone.</p></div></header>
     <div class="wrap schedule-layout inner-layout">
-      <section aria-label="Upcoming talks"><div id="next-talks"><noscript><p>Enable JavaScript to view the schedule, or <a href="data/talks.json">open the talk list</a>.</p></noscript></div><div class="schedule-links"><a class="subscribe-link" href="instructions-audience.html#subscribe">Subscribe to talks</a><a href="instructions-audience.html">Read the audience guide</a></div></section>
+      <section aria-label="Upcoming talks"><div id="next-talks"><noscript><p>Enable JavaScript to view the schedule, or <a href="data/talks.json">open the talk list</a>.</p></noscript></div><div class="schedule-links">{% include subscribe-link.html class="subscribe-link" %}<a href="instructions-audience.html">Read the audience guide</a></div></section>
       <div id="calendar" class="calendar-panel"><h2 class="section-kicker"><span class="keyline"></span>Events calendar</h2>
         <section class="calendar" data-calendar aria-label="Seminar calendar"><noscript>Enable JavaScript to browse the calendar, or <a href="data/talks.json">view the schedule data</a>.</noscript></section></div>
     </div>

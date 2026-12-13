@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,6 +9,8 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="How to attend a live seminar, ask a question or find a recording.">
   <meta property="og:site_name" content="DC Plus Talks">
+  <link rel="canonical" href="https://dcplustalks.github.io/instructions-audience.html">
+  <meta property="og:url" content="https://dcplustalks.github.io/instructions-audience.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Audience guide · DC Plus Talks">
   <meta property="og:description" content="How to attend a live seminar, ask a question or find a recording.">
@@ -41,9 +46,10 @@
   </header>
   <main id="main" tabindex="-1">
     <header class="page-intro"><div class="wrap"><a class="back-home" href="index.html">DC Plus Talks</a><h1>Audience guide</h1><p>How to attend a live seminar, ask a question or find a recording.</p></div></header>
-    <div class="wrap reading-layout"><aside class="contents"><h2>On this page</h2><a href="#subscribe">Subscribe to talks</a><a href="#tuning-in">Tuning in</a><a href="#joining-the-live-zoom-talk">Joining the live Zoom talk</a></aside><div class="reading">
+    <div class="wrap reading-layout"><aside class="contents"><h2>On this page</h2><a href="#subscribe">Calendar and RSS</a><a href="#tuning-in">Tuning in</a><a href="#joining-the-live-zoom-talk">Joining the live Zoom talk</a></aside><div class="reading">
 <section id="subscribe">
-  <h2>Subscribe to talks</h2>
+  <h2>Calendar and RSS subscriptions</h2>
+  {% if site.email_signup_url and site.email_signup_url != empty %}<p><a class="button button-solid" href="{{ site.email_signup_url | escape }}">Sign up for email announcements</a></p>{% endif %}
   <p>Subscribe to the seminar calendar and every talk appears in your own calendar, linked to its talk page. Your calendar app picks up new talks and schedule changes on its own, though this can take several hours.</p>
   <div class="calendar-subscribe">
     <a class="button button-solid" href="https://calendar.google.com/calendar/render?cid=webcal://dcplustalks.github.io/talks.ics">Add to Google Calendar</a>
@@ -67,7 +73,7 @@
 <p>There are two main ways to follow a DC Plus talk:</p>
 <ul>
 <li> <strong>Join the live session.</strong> You can participate in the interactive Zoom meeting using a computer or a mobile device (laptop, tablet, or smartphone). If you want to be seen and heard, you’ll need a camera and a microphone. The Zoom meeting link will be posted on the <a href="next-talk.html">Upcoming talks</a> page. </li>
-<li> <strong>Watch the recording later.</strong> Find the talk in <a href="past-talks.html">Past talks</a> and open its page for any published recording or slides. The <a href="https://www.youtube.com/@DSSeminars">original YouTube channel</a> is currently unavailable. For help finding a recording, <a href="credits.html">contact the organizers</a>. </li>
+<li> <strong>Watch the recording later.</strong> Find the talk in <a href="past-talks.html">Past talks</a> and open its page for any published recording or slides. For help finding a recording, <a href="credits.html">contact the organizers</a>. </li>
 </ul>
 </section>
 

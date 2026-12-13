@@ -1,0 +1,95 @@
+{%- assign talk_id = page.url | split: "/" | last -%}
+{%- assign end = page.end | default: page.start -%}
+{%- assign end_epoch = end | date: "%s" | plus: 0 -%}
+{%- assign build_epoch = site.time | date: "%s" | plus: 0 -%}
+{%- capture description -%}
+{{ page.speaker }}{% if page.affiliation %} ({{ page.affiliation }}){% endif %} · {{ page.start | date: '%s' | date: "%B %-d, %Y at %H:%M UTC" }}{% if page.abstract %} — {{ page.abstract | strip_newlines | truncate: 150 }}{% endif %}
+{%- endcapture -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{ page.title | escape }} · DC Plus Talks</title>
+  <meta name="description" content="{{ description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url | escape }}">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="DC Plus Talks">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ description | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url | escape }}">
+  <meta property="og:image" content="{{ '/assets/social-card.jpg' | absolute_url }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DC Plus Talks — distributed computing seminars">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="DC Plus Talks announcements" href="{{ '/announcements.xml' | relative_url }}">
+  <link rel="icon" href="{{ '/assets/favicon.png' | relative_url }}" type="image/png">
+  <script src="{{ '/assets/theme.js' | relative_url }}"></script>
+  <link rel="preload" href="{{ '/assets/fonts/baskervville-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+  <script src="{{ '/assets/site.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/talks.js' | relative_url }}" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" aria-label="DC Plus Talks home" href="{{ '/' | relative_url }}"><span class="monogram" aria-hidden="true">dc<sup>+</sup></span><span>DC Plus Talks</span></a>
+      <button hidden id="menu-button" class="menu-button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
+        <a href="{{ '/next-talk.html' | relative_url }}">Upcoming talks</a>
+        <a href="{{ '/past-talks.html' | relative_url }}">Past talks</a>
+        <a href="{{ '/instructions-audience.html' | relative_url }}">Audience</a>
+        <a href="{{ '/instructions-speakers.html' | relative_url }}">Speakers</a>
+        <a href="{{ '/credits.html' | relative_url }}">Organizers</a>
+        <a href="{{ '/suggest-talk.html' | relative_url }}" class="suggest">Suggest a talk</a>
+      </nav>
+      <button hidden id="theme-button" class="theme-button" aria-label="Toggle dark mode" title="Toggle dark mode"><span class="theme-symbol" aria-hidden="true"></span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <header class="page-intro">
+      <div class="wrap">
+        <a class="back-home" href="{{ '/' | relative_url }}">DC Plus Talks</a>
+        <h1 id="talk-title">{{ page.title | escape }}</h1>
+        {% assign speaker_scheme = page.speaker_url | slice: 0, 8 | downcase %}
+        <p class="talk-speaker">{% if speaker_scheme == 'https://' %}<a href="{{ page.speaker_url | escape }}">{{ page.speaker | escape }}</a>{% else %}{{ page.speaker | escape }}{% endif %}{% if page.affiliation %} · {{ page.affiliation | escape }}{% endif %}</p>
+        <p class="talk-meta"><time data-local-time datetime="{{ page.start | date_to_xmlschema }}"{% if page.end %} data-end="{{ page.end | date_to_xmlschema }}"{% endif %}>{{ page.start | date: '%s' | date: "%B %-d, %Y, %H:%M UTC" }}{% if page.end %} – {{ page.end | date: '%s' | date: "%B %-d, %Y, %H:%M UTC" }}{% endif %}</time></p>
+        <p class="time-note" data-zone-note></p>
+      </div>
+    </header>
+    <div class="wrap simple-reading">
+      <article class="reading" aria-labelledby="talk-title" data-static-talk="{{ talk_id | escape }}">
+        <div class="talk-actions">
+          {%- assign fields = "zoom,calendar,slides,recording" | split: "," -%}
+          {%- for field in fields -%}
+            {%- assign href = page[field] -%}
+            {%- unless href -%}{%- continue -%}{%- endunless -%}
+            {%- if field == "zoom" and end_epoch <= build_epoch -%}{%- continue -%}{%- endif -%}
+            {%- assign scheme = href | slice: 0, 8 | downcase -%}
+            {%- if scheme != "https://" -%}
+              {%- assign first = href | slice: 0 -%}
+              {%- if field == "zoom" or field == "calendar" or href contains ":" or href contains ".." or href contains "\\" or first == "/" -%}{%- continue -%}{%- endif -%}
+              {%- assign href = href | relative_url -%}
+            {%- endif -%}
+            <a class="button {% if field == 'zoom' %}button-solid{% else %}button-quiet{% endif %}" href="{{ href | escape }}"{% if field == "zoom" %} data-zoom-until="{{ end | date_to_xmlschema }}"{% endif %}>{% if field == "zoom" %}Join on Zoom{% else %}{{ field | capitalize }}{% endif %}</a>
+          {%- endfor %}
+        </div>
+        <div data-calendar-actions="{{ talk_id | escape }}"></div>
+        {% if page.abstract %}<h2>Abstract</h2><p>{{ page.abstract | strip | escape | newline_to_br }}</p>{% endif %}
+        {% if page.bio %}<h2>About the speaker</h2><p>{{ page.bio | strip | escape | newline_to_br }}</p>{% endif %}
+        {{ content }}
+      </article>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand" aria-label="DC Plus Talks home" href="{{ '/' | relative_url }}"><span class="monogram" aria-hidden="true">dc<sup>+</sup></span><span>DC Plus Talks</span></a><p>An online seminar series in distributed computing.</p></div>
+      <nav aria-label="Footer navigation"><a href="{{ '/credits.html' | relative_url }}">Organizers &amp; contact</a><a href="{{ '/suggest-talk.html' | relative_url }}">Suggest a talk</a></nav>
+    </div>
+    <div class="wrap copyright">© <span data-year>{{ site.time | date: "%Y" }}</span> DC Plus Talks. All rights reserved.</div>
+  </footer>
+</body>
+</html>

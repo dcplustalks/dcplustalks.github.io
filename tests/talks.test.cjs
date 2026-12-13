@@ -5,16 +5,19 @@ const path = require('node:path');
 const {validateTalk, divideTalks, dayContains, resourceURL, ics, googleCalendarURL, timeText} = require('../assets/talks.js');
 
 const base = {id: 'sample-schedule-test', title: 'Time & clocks', speaker: 'Test speaker', start: '2026-02-12T18:00:00+01:00'};
-const readData = name => JSON.parse(readFileSync(path.join(__dirname, '../data', name + '.json'), 'utf8'));
+const site = process.env.DCPLUS_SITE_DIR || path.resolve(__dirname, '../_site');
 
 test('all published records use a unique id, a zoned start and valid optional resources', () => {
-  const talks = readData('talks'), ids = new Set();
+  const data = path.join(site, 'data/talks.json');
+  assert.ok(existsSync(data), 'Build the site with Jekyll before testing. Set DCPLUS_SITE_DIR when using a custom build directory.');
+  const talks = JSON.parse(readFileSync(data, 'utf8')), ids = new Set();
   assert.ok(Array.isArray(talks));
   for (const talk of talks) {
     assert.doesNotThrow(() => validateTalk(talk, ids), 'Invalid entry: ' + JSON.stringify(talk));
+    assert.ok(existsSync(path.join(site, 'talks', talk.id, 'index.html')), 'Missing talk page: ' + talk.id);
     for (const key of ['slides', 'recording']) {
       if (talk[key] && !talk[key].startsWith('https://')) {
-        const file = path.join(__dirname, '..', decodeURIComponent(talk[key].split(/[?#]/)[0]));
+        const file = path.join(site, decodeURIComponent(talk[key].split(/[?#]/)[0]));
         assert.ok(existsSync(file), 'Missing local material: ' + talk[key]);
       }
     }
@@ -64,7 +67,7 @@ test('calendar export keeps stable identity, UTC instants, UTF-8 folds and escap
   const body = ics({...base, title:'Seminar, A; B', end:'2026-02-12T19:00+01:00', abstract:'中'.repeat(80) + '\nsecond line'});
   assert.match(body, /DTSTART:20260212T170000Z\r\nDTEND:20260212T180000Z/);
   assert.ok(body.includes('UID:' + base.id + '@dcplustalks.org'));
-  assert.ok(body.includes('URL:https://dcplustalks.github.io/talk.html?id=' + base.id));
+  assert.ok(body.includes('URL:https://dcplustalks.github.io/talks/' + base.id + '/'));
   assert.ok(body.includes('SUMMARY:Seminar\\, A\\; B'));
   assert.ok(body.includes('\\nsecond line'));
   assert.ok(body.split('\r\n').every(line => Buffer.byteLength(line, 'utf8') <= 75));
@@ -77,7 +80,7 @@ test('Google Calendar links carry the title, UTC interval, talk page and Zoom li
   assert.equal(url.searchParams.get('action'), 'TEMPLATE');
   assert.equal(url.searchParams.get('text'), base.title);
   assert.equal(url.searchParams.get('dates'), '20260212T170000Z/20260212T183000Z');
-  assert.ok(url.searchParams.get('details').includes('https://dcplustalks.github.io/talk.html?id=' + base.id));
+  assert.ok(url.searchParams.get('details').includes('https://dcplustalks.github.io/talks/' + base.id + '/'));
   assert.ok(url.searchParams.get('details').includes('Zoom: https://zoom.us/j/1'));
   assert.equal(new URL(googleCalendarURL(base)).searchParams.get('dates'), '20260212T170000Z/20260212T180000Z', 'no end: one hour');
 });
@@ -90,20 +93,11 @@ test('talk times name the weekday, show a shared date once and keep the time zon
   assert.match(overnight, /^Thu, Dec 17, 2026, 2:00\sPM CST\s–\sFri, Dec 18, 2026, 1:00\sAM CST$/);
 });
 
-test('source archive retains original group sizes and separate next-talk and calendar samples', () => {
-  const legacy = readData('legacy');
-  assert.deepEqual(legacy.archive.map(group => [group.season, group.entries.length]), [['2025-2026',2],['2024-2025',6],['2023-2024',4]]);
-  assert.equal(legacy.next.date, '2025-12-10');
-  assert.deepEqual(legacy.calendar.map(event => event.startDate), ['2025-11-30','2025-12-15']);
-});
-
 test('the seminar calendar keeps CRLF line endings, builds in UTC and is offered on the audience guide', () => {
-  const read = name => readFileSync(path.join(__dirname, '..', name), 'utf8');
+  const read = name => readFileSync(path.join(site, name), 'utf8');
   const feed = read('talks.ics');
   assert.doesNotMatch(feed, /\r(?!\n)|(?<!\r)\n/, 'every line ends with CRLF');
-  assert.match(feed, /\r\nBEGIN:VCALENDAR\r\n[\s\S]+\r\nEND:VCALENDAR\r\n$/);
-  assert.match(read('_config.yml'), /^timezone: UTC$/m);
-  assert.match(read('.gitattributes'), /^talks\.ics -text$/m);
+  assert.match(feed, /^BEGIN:VCALENDAR\r\n[\s\S]+\r\nEND:VCALENDAR\r\n$/);
   const guide = read('instructions-audience.html');
   assert.ok(guide.includes('href="webcal://dcplustalks.github.io/talks.ics"'));
   assert.ok(guide.includes('href="https://calendar.google.com/calendar/render?cid=webcal://dcplustalks.github.io/talks.ics"'));

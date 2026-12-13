@@ -1,0 +1,5 @@
+{%- if site.email_signup_url and site.email_signup_url != empty -%}
+<a class="{{ include.class }}" href="{{ site.email_signup_url | escape }}">Get email announcements</a>
+{%- else -%}
+<a class="{{ include.class }}" href="instructions-audience.html#subscribe">Subscribe to the calendar</a>
+{%- endif -%}

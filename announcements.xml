@@ -5,17 +5,17 @@ layout: null
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>DC Plus Talks</title>
-    <link>{{ site.url }}/</link>
+    <link>{{ '/' | absolute_url }}</link>
     <description>Seminar announcements from DC Plus Talks, an online series in distributed computing.</description>
     <language>en</language>
-    <atom:link href="{{ site.url }}/announcements.xml" rel="self" type="application/rss+xml" />
-    {%- assign talks = site.data.talks | sort: 'start' | reverse %}
+    <atom:link href="{{ '/announcements.xml' | absolute_url }}" rel="self" type="application/rss+xml" />
+    {%- assign talks = site.talks | sort: 'start' | reverse %}
     {%- for talk in talks %}
-    {%- assign permalink = talk.id | url_encode | prepend: '/talk.html?id=' | prepend: site.url %}
+    {%- assign permalink = talk.url | absolute_url | xml_escape %}
     <item>
       <title>{{ talk.title | xml_escape }}</title>
-      <link>{{ permalink | xml_escape }}</link>
-      <guid isPermaLink="true">{{ permalink | xml_escape }}</guid>
+      <link>{{ permalink }}</link>
+      <guid isPermaLink="true">{{ permalink }}</guid>
       <description>{{ talk.speaker | xml_escape }}{% if talk.affiliation %} · {{ talk.affiliation | xml_escape }}{% endif %} · {{ talk.start | date_to_xmlschema }}{% if talk.abstract %} — {{ talk.abstract | xml_escape }}{% endif %}</description>
     </item>
     {%- endfor %}

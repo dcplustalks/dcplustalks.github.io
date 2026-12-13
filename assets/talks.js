@@ -84,7 +84,7 @@
   }
 
   function talkURL(talk) {
-    return 'talk.html?id=' + encodeURIComponent(talk.id);
+    return new URL('talks/' + encodeURIComponent(talk.id) + '/', base).href;
   }
 
   function byline(talk) {
@@ -100,14 +100,14 @@
     if (talk.end) lines.push('DTEND:' + icsTime(talk.end));
     const description = [talk.speaker, talk.affiliation, talk.abstract, talk.zoom].filter(Boolean).join('\n\n');
     lines.push('SUMMARY:' + icsText(talk.title), 'DESCRIPTION:' + icsText(description),
-      'URL:' + new URL(talkURL(talk), base).href, 'END:VEVENT', 'END:VCALENDAR');
+      'URL:' + talkURL(talk), 'END:VEVENT', 'END:VCALENDAR');
     return lines.map(foldLine).join('\r\n') + '\r\n';
   }
 
   function googleCalendarURL(talk) {
     // Google Calendar requires an end time, so a talk without one is entered as one hour long.
     const end = talk.end || Date.parse(talk.start) + 3600000;
-    const details = [byline(talk), new URL(talkURL(talk), base).href, talk.zoom && 'Zoom: ' + talk.zoom].filter(Boolean).join('\n\n');
+    const details = [byline(talk), talkURL(talk), talk.zoom && 'Zoom: ' + talk.zoom].filter(Boolean).join('\n\n');
     const query = new URLSearchParams({action: 'TEMPLATE', text: talk.title, dates: icsTime(talk.start) + '/' + icsTime(end), details});
     return 'https://calendar.google.com/calendar/render?' + query;
   }
@@ -167,40 +167,32 @@
     return text.split(/\n\s*\n/).map(paragraph => el('p', paragraph));
   }
 
-  // "Speaker · Affiliation"; on the talk page the name links to the speaker's homepage when one is given.
-  function speakerLine(talk, linked = false) {
-    const line = el('p', '', 'talk-speaker');
-    line.append(linked && talk.speaker_url ? link(talk.speaker, resourceURL(talk.speaker_url, 'speaker_url')) : talk.speaker);
-    if (talk.affiliation) line.append(' · ' + talk.affiliation);
-    return line;
+  function calendarActions(talk) {
+    const calendars = el('div', '', 'add-calendar');
+    const google = link('Google Calendar', googleCalendarURL(talk));
+    google.target = '_blank';
+    google.rel = 'noopener';
+    const file = link('Outlook / Apple (.ics)', 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics(talk)));
+    file.download = talk.id + '.ics';
+    calendars.append(el('span', 'Add to calendar:'), google, file);
+    return calendars;
   }
 
-  // Returns the resource links and, for talks still to come, the add-to-calendar links.
-  function talkActions(talk, past, prominent = false) {
+  function talkActions(talk, past) {
     const blocks = [];
     const resources = el('div', '', 'talk-actions');
     for (const [key, label] of Object.entries(resourceLabels)) {
       if (!talk[key] || (past && key === 'zoom')) continue;
-      const style = prominent ? (key === 'zoom' ? 'button button-solid' : 'button button-quiet') : '';
-      resources.append(link(label, resourceURL(talk[key], key), style));
+      resources.append(link(label, resourceURL(talk[key], key)));
     }
     if (resources.childElementCount) blocks.push(resources);
-    if (!past) {
-      const calendars = el('div', '', 'add-calendar');
-      const google = link('Google Calendar', googleCalendarURL(talk));
-      google.target = '_blank';
-      google.rel = 'noopener';
-      const file = link('Outlook / Apple (.ics)', 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics(talk)));
-      file.download = talk.id + '.ics';
-      calendars.append(el('span', 'Add to calendar:'), google, file);
-      blocks.push(calendars);
-    }
+    if (!past) blocks.push(calendarActions(talk));
     return blocks;
   }
 
   function renderCard(talk, {past = false, heading = 'h3'} = {}) {
     const card = el('article', '', 'talk-card');
-    card.append(timeRange(talk), talkHeading(talk, heading), speakerLine(talk));
+    card.append(timeRange(talk), talkHeading(talk, heading), el('p', byline(talk), 'talk-speaker'));
     if (talk.abstract) {
       const details = el('details', '', 'talk-abstract');
       details.append(el('summary', 'Abstract'), ...paragraphs(talk.abstract));
@@ -238,7 +230,7 @@
       const list = el('ul', '', 'upcoming-list');
       for (const talk of later) {
         const row = el('li');
-        row.append(timeRange(talk), talkHeading(talk, 'h3'), speakerLine(talk));
+        row.append(timeRange(talk), talkHeading(talk, 'h3'), el('p', byline(talk), 'talk-speaker'));
         list.append(row);
       }
       container.append(list);
@@ -248,26 +240,18 @@
     container.append(link('Full schedule', 'next-talk.html', 'full-schedule'));
   }
 
-  function showDetail(container, talk, loaded, now) {
-    const title = document.getElementById('talk-title');
-    if (!talk) {
-      title.textContent = loaded ? 'Talk not found' : 'Talk details unavailable';
-      const message = loaded ? 'This link does not match a published talk.' : 'The schedule could not be loaded. Please reload this page.';
-      container.replaceChildren(el('p', message));
-      const links = el('div', '', 'talk-actions');
-      links.append(link('Upcoming talks', 'next-talk.html'), link('Past talks', 'past-talks.html'));
-      container.append(links);
-    } else {
-      title.textContent = talk.title;
-      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const note = el('p', 'Shown in your time zone' + (zone ? ' (' + zone.replace(/_/g, ' ') + ')' : '') + '.', 'time-note');
-      title.after(speakerLine(talk, true), timeRange(talk), note);
-      const past = Date.parse(talk.end || talk.start) <= now;
-      container.replaceChildren(...talkActions(talk, past, true));
-      if (talk.abstract) container.append(el('h2', 'Abstract'), ...paragraphs(talk.abstract));
-      if (talk.bio) container.append(el('h2', 'About the speaker'), ...paragraphs(talk.bio));
+  function redirectOldTalk(container, talk, loaded) {
+    if (talk) {
+      window.location.replace(talkURL(talk));
+      return;
     }
+    const title = document.getElementById('talk-title');
+    title.textContent = loaded ? 'Talk not found' : 'Talk details unavailable';
     document.title = title.textContent + ' · DC Plus Talks';
+    const message = loaded ? 'This link does not match a published talk.' : 'The schedule could not be loaded. Please reload this page.';
+    const links = el('div', '', 'talk-actions');
+    links.append(link('Upcoming talks', 'next-talk.html'), link('Past talks', 'past-talks.html'));
+    container.replaceChildren(el('p', message), links);
   }
 
   function calendarNavigation(buttonLabel, title, handler) {
@@ -374,7 +358,20 @@
     const home = document.querySelector('#home-upcoming'), next = document.querySelector('#next-talks');
     const past = document.querySelector('#past-talks'), detail = document.querySelector('#talk-detail');
     const calendars = [...document.querySelectorAll('[data-calendar]')];
-    if (!home && !next && !past && !detail && !calendars.length) return;
+    const eventActions = document.querySelector('[data-calendar-actions]');
+    const now = Date.now();
+    for (const time of document.querySelectorAll('time[data-local-time][datetime]')) {
+      time.textContent = timeText({start: time.dateTime, end: time.dataset.end});
+    }
+    const zoneNote = document.querySelector('[data-zone-note]');
+    if (zoneNote) {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      zoneNote.textContent = 'Shown in your time zone' + (zone ? ' (' + zone.replace(/_/g, ' ') + ')' : '') + '.';
+    }
+    for (const zoom of document.querySelectorAll('[data-zoom-until]')) {
+      zoom.hidden = Date.parse(zoom.dataset.zoomUntil) <= now;
+    }
+    if (!home && !next && !past && !detail && !eventActions && !calendars.length) return;
     let data = null;
     try { data = await readData('talks'); }
     catch (error) { console.error('Talk data:', error.message); }
@@ -384,10 +381,14 @@
       try { records.push(validateTalk(talk, ids)); }
       catch (error) { omitted++; console.error('Talk data:', error.message); }
     }
-    const now = Date.now();
     if (detail) {
       const id = new URLSearchParams(window.location.search).get('id');
-      showDetail(detail, records.find(talk => talk.id === id), loaded, now);
+      redirectOldTalk(detail, records.find(talk => talk.id === id), loaded);
+      return;
+    }
+    if (eventActions) {
+      const talk = records.find(record => record.id === eventActions.dataset.calendarActions);
+      if (talk && Date.parse(talk.end || talk.start) > now) eventActions.replaceChildren(calendarActions(talk));
       return;
     }
     const {upcoming, past: previous} = divideTalks(records, now);
@@ -410,11 +411,10 @@
       else if (previous.length) container.append(empty('Next talk to be announced', pending, 'past-talks.html', 'Browse past talks'));
       else container.append(empty('Next talk to be announced', pending));
     }
-    // While the archive is empty, the homepage's second button suggests a talk instead.
     const archiveLink = document.querySelector('[data-archive-link]');
-    if (archiveLink && loaded && !previous.length) {
-      archiveLink.textContent = 'Suggest a talk';
-      archiveLink.href = 'suggest-talk.html';
+    if (archiveLink && previous.length) {
+      archiveLink.textContent = 'Browse past talks';
+      archiveLink.href = 'past-talks.html';
     }
     for (const section of calendars) {
       mountCalendar(section, records, upcoming[0]);

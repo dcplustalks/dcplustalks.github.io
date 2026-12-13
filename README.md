@@ -1,83 +1,63 @@
 # DC Plus Talks
 
-DC Plus Talks is an online seminar series in distributed computing and related areas. Organizers can announce a seminar, reschedule it and add its materials by editing one file. [Website](https://dcplustalks.github.io/) · [Talk data](data/talks.json)
+Each seminar has one Markdown file in [_talks](_talks/). GitHub Pages uses it for the [website](https://dcplustalks.github.io/), the talk’s permanent page and share preview, the [series calendar](https://dcplustalks.github.io/talks.ics) and the [RSS feed](https://dcplustalks.github.io/announcements.xml).
 
-## Plan the first few talks
+## Announce a talk from GitHub
 
-Start by agreeing on dates with two or three speakers. Publish each confirmed talk as soon as you have its title, speaker and start time. Announce a monthly schedule once the speakers and organizers can commit to it.
+1. Agree on the title, speaker and time. For a new series, it can help to confirm two or three speakers before advertising a regular schedule.
+2. Open [_talks](_talks/) on GitHub, select **Add file → Create new file**, and choose a short filename using lowercase letters, digits and hyphens, such as `speaker-short-topic.md`. Keep the filename when a talk is rescheduled.
+3. Paste the template below, including both lines of three hyphens. Replace the example values. The required fields are `title`, `speaker` and `start`. Omit any optional fields whose values you do not yet have.
+4. Commit to `main` or merge a pull request. Once the Pages deployment succeeds, open the talk from the schedule and share its address. For the example filename, the permanent path is `/talks/speaker-short-topic/`. The same link works before and after the talk.
 
-Before each talk, share its permanent page with the speaker and audience. Copy the link from the talk title on the schedule. Its address is `https://dcplustalks.github.io/talk.html?id=<id>`, where `<id>` is the talk’s ID in the data file. Listeners can subscribe to the seminar calendar from the [Audience guide](https://dcplustalks.github.io/instructions-audience.html#subscribe), so every talk appears in their own calendar, or add the [RSS feed](https://dcplustalks.github.io/announcements.xml) to a feed reader. If the organizers set up a mailing list, include the same talk page in reminder emails.
+```yaml
+---
+title: "Replace with the confirmed title"
+speaker: "Speaker name"
+affiliation: "University or institute"
+start: "2027-01-20T14:00:00-06:00"
+end: "2027-01-20T15:00:00-06:00"
+abstract: |
+  Paste the speaker's abstract here.
 
-Ask the speaker in advance whether you may record the talk and which materials you may share publicly. Afterward, add the approved slides and recording to the existing entry so the link in the original announcement still works.
-
-## Announce a talk on GitHub
-
-1. Open the talk data above and select the pencil icon. The file is a JSON list. For the first talk, replace `[]` with the example below and fill in the confirmed details. For subsequent talks, insert another `{ ... }` object inside the list, with a comma between neighboring objects.
-2. Give the talk a unique `id` made from lowercase letters, digits and hyphens. Keep it when you correct details or reschedule the event.
-3. Include the UTC offset for the **date of the talk** in both timestamps. For example, `14:00` in Chicago uses `-06:00` in January and `-05:00` in July. You can also use UTC, such as `2027-01-20T20:00:00Z`. The schedule displays the corresponding time in each visitor’s time zone.
-4. Review the diff, choose **Commit changes**, and either commit to `main` or create a branch and merge its pull request. Once Pages publishes the update, check the event on the site and open its resource links.
-
-```json
-[
-  {
-    "id": "example-seminar",
-    "title": "Replace with the confirmed title",
-    "speaker": "Speaker name",
-    "affiliation": "University or institute",
-    "speaker_url": "https://example.org/speaker-homepage",
-    "start": "2027-01-20T14:00:00-06:00",
-    "end": "2027-01-20T15:00:00-06:00",
-    "abstract": "Paste the speaker’s abstract here.",
-    "bio": "One or two sentences about the speaker."
-  }
-]
+  Separate paragraphs with a blank line.
+---
 ```
 
-`id`, `title`, `speaker` and `start` are required. On the talk page, `speaker_url` (a public HTTPS address) links the speaker’s name, and `bio` appears under **About the speaker**. Delete either line if you don’t have it. To split an abstract or bio into paragraphs, put `\n\n` between them. An `end` later than `start` keeps the talk on the upcoming schedule through the session. With just a start time, the talk moves into the archive at that instant. To enter a historical talk, use its actual past date. The homepage, schedule, calendar, archive, talk pages and RSS announcements all use the same file.
+Quote times and include the UTC offset for the event date, or use UTC with a trailing `Z`. For example, Chicago uses `-06:00` in January and `-05:00` in July. The static talk page gives UTC and the browser displays the visitor’s local time. An `end` keeps the event on the upcoming list through the session. Without one, the website archives it at the start time. The series calendar and Google Calendar link use a one-hour duration when the end time is unknown.
 
-## Zoom, calendar, slides and recordings
+## Add materials or reschedule
 
-Add an optional field to the same talk object when its destination is ready. JSON uses double quotes around names and values. Omit a field until you have the link.
-
-| Field | What to enter |
+| Optional field | What to enter |
 | --- | --- |
-| `zoom` | The public HTTPS invitation or registration link for this session. The site shows it as **Join on Zoom** until the talk ends. |
-| `calendar` | A public HTTPS event page, if the organizers already have one. The site labels it **Event page**. Whether or not you add one, visitors can add any upcoming talk to Google Calendar or download an `.ics` file for Outlook and Apple Calendar. A talk without an `end` is added to Google Calendar as one hour long. |
-| `slides` | A public HTTPS slide deck or a repository path such as `materials/example-seminar.pdf`. |
-| `recording` | A public HTTPS video page or a repository path to the recording. Check that the intended audience can open it. |
+| `speaker_url` | The speaker’s public HTTPS homepage. |
+| `bio` | A short speaker biography. Use the same multiline format as the abstract. |
+| `zoom` | The public HTTPS invitation or registration page. |
+| `calendar` | An existing public HTTPS event page. Visitors can also add an upcoming event to Google Calendar or download it as an iCalendar file. |
+| `slides`, `recording` | A public HTTPS link or a repository path such as `materials/speaker-short-topic.pdf`. To upload a file, use **Add file → Upload files**. |
 
-For a local slide deck, upload it with GitHub’s **Add file → Upload files** and use its exact path and capitalization. To reschedule, edit `start` and `end` together and update any external event in its own calendar. Subscribers to the [seminar calendar](https://dcplustalks.github.io/talks.ics) receive the change when their calendar app next refreshes, which can take several hours. The seminar calendar shows a talk without an `end` as one hour long. People who downloaded a single talk’s `.ics` file may need to update their calendar entry.
+Before the talk, share its permanent page and agree with the speaker on recording and public distribution. Afterward, add the approved slides or recording to the same file. To reschedule, change `start` and `end` together and update any separately managed external event. Subscribed calendar apps pick up changes on their next refresh. A one-off download may need to be imported again.
 
-## Other updates
+## Announcements and contact
 
-| To change | Edit |
-| --- | --- |
-| Organizer names, affiliations and contact pages | [Organizers page](credits.html) |
-| Audience instructions and the series recording channel | [Audience guide](instructions-audience.html) |
-| Speaker guidance | [Speaker guide](instructions-speakers.html) |
-| Destination for talk suggestions | [Suggestion page](suggest-talk.html) |
-| Link previews in chat apps and social media | The `og:` tags in each page’s `<head>` and the image `assets/social-card.jpg`. The image address is absolute, so update it if the site moves to another domain. |
+- **Email.** When organizers have a mailing list that accepts public signups, set `email_signup_url` in [_config.yml](_config.yml) to the HTTPS join page. This reveals a **Get email announcements** link. The list provider handles signup, consent and unsubscribes. Send notices through the list with the talk’s permanent URL. Until a list is configured, visitors see the calendar subscription and RSS options.
+- **Calendar and RSS.** Both are generated at publication from the talk files. The [audience guide](instructions-audience.html) has calendar and reader instructions. The JSON at `/data/talks.json` is generated for the browser.
+- **Contacts and suggestions.** Edit [Organizers](credits.html), [Suggest a talk](suggest-talk.html) and the [speaker guide](instructions-speakers.html) if the contact changes. Gopal Pandurangan’s published address is in the [University of Houston directory](https://ddi.uh.edu/people/gopal-pandurangan). When the organizers supply a working suggestion form or recording channel, add it to the relevant visitor page.
+- **Sharing.** The talk layout builds each page’s title, description and Open Graph tags into the HTML. The series image is `assets/social-card.jpg`.
 
-The legacy Google Form and `@DSSeminars` YouTube channel both returned HTTP 404 during migration. Their original addresses are preserved alongside organizer contact options. Once an organizer supplies a replacement, update the corresponding page above, open the destination while signed out, and update its availability note. [Original form](https://docs.google.com/forms/d/e/1FAIpQLSeLefYUA6gcB1DFDhkkFSoitjHY0LnfzS9EN3POqUARfpvCbw/viewform?usp=dialog) · [Original channel](https://www.youtube.com/@DSSeminars)
+## Preview, test and publish
 
-## Preview, check and publish
-
-From the repository’s top-level directory, run the tests with a current Node.js LTS release. The tests use Node’s built-in test runner and require no package installation.
+GitHub builds from the root of `main` using Jekyll. Organizers can make ordinary updates entirely in GitHub. For a local check with Jekyll 3.10 and a current Node.js installation, run these commands from the repository root.
 
 ```sh
+jekyll build
 node --test
+jekyll serve
 ```
 
-For a local preview of the HTML pages, serve the repository with Python 3 so the browser can load the JSON files. GitHub Pages renders the RSS feed and the seminar calendar (`talks.ics`) with Jekyll during deployment, so the local preview shows them as unrendered templates.
+Open the [local preview](http://127.0.0.1:4000/). Inspect the talk page at a narrow viewport, click its materials, and check the rendered calendar and RSS. To check a build in another directory, run `DCPLUS_SITE_DIR=/path/to/build node --test`. Stop the preview with Ctrl+C.
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1
-```
+Under **Settings → Pages**, the source is **Deploy from a branch**, branch `main`, folder `/(root)`. After pushing, check **Actions → pages build and deployment**, then open the public site.
 
-Open the [local preview](http://127.0.0.1:8000/). Find the talk in the schedule or archive and select it in its calendar month. Open its Google Calendar link and import its `.ics` file to check the date and time. Check the narrow-screen layout as well. Stop the server with `Ctrl+C`.
+## Migration notes
 
-GitHub Pages serves the repository root. Under **Settings → Pages → Build and deployment**, the source is **Deploy from a branch**, branch `main`, folder `/(root)`. A push or merge to `main` triggers publication. Check the latest **pages build and deployment** run in **Actions**, then check the [public site](https://dcplustalks.github.io/), the [published RSS feed](https://dcplustalks.github.io/announcements.xml) and the [seminar calendar](https://dcplustalks.github.io/talks.ics).
-
-## Migration record
-
-The original public site contained the series introduction, participation and speaker guides, two organizer profiles, calendar and suggestion form. Its talk listings consisted of demonstration entries. The historical data preserves all 12 archive rows, including repeated entries under 2025–2026 (2), 2024–2025 (6) and 2023–2024 (4), plus the single next-talk example and both calendar examples. The original archive supplied no named speakers for those talks, slides, individual recordings or working Zoom invitations. The verified talk list starts empty. Organizers can publish the first confirmed event using the example above. The demonstration entries stay in the legacy data file for reference. The site no longer displays them. [Legacy data](data/legacy.json) · [Original site](https://dcplustalks.org/) · [Source at migration](https://github.com/aayush714/seminar-site/tree/1d5d4381e5d21f203f0864649b003fbbf7b20725)
+The original site contained the participation guides, organizer list, calendar and suggestion form. Its archive included 12 demonstration rows across three academic years, one next-talk example and two calendar examples. The original content is preserved in [repository history](https://github.com/dcplustalks/dcplustalks.github.io/blob/b84ccb54119c95bda0015b92005dfc76b1ace314/data/legacy.json). Only confirmed seminars appear in the public schedule and archive. The legacy suggestion form and recordings channel returned 404 during migration. [Original source at migration](https://github.com/aayush714/seminar-site/tree/1d5d4381e5d21f203f0864649b003fbbf7b20725)

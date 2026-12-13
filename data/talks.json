@@ -1,1 +1,15 @@
-[]
+---
+layout: null
+---
+{%- assign fields = "title,speaker,start,end,affiliation,speaker_url,bio,abstract,zoom,slides,recording,calendar" | split: "," -%}
+[
+{%- for talk in site.talks %}
+  {
+    "id": {{ talk.url | split: "/" | last | jsonify }}
+    {%- for field in fields %}
+      {%- if talk[field] %},
+    {{ field | jsonify }}: {{ talk[field] | jsonify }}{% endif %}
+    {%- endfor %}
+  }{% unless forloop.last %},{% endunless %}
+{%- endfor %}
+]

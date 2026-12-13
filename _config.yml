@@ -1,5 +1,21 @@
-# The browser, the RSS template and the calendar feed read the same organizer-maintained JSON.
-data_dir: data
 url: https://dcplustalks.github.io
-# Build in UTC: talks.ics writes its event times as UTC.
 timezone: UTC
+# Public HTTPS join page for the organizers’ announcement list, when available.
+email_signup_url: ""
+future: true
+
+collections:
+  talks:
+    output: true
+    permalink: /talks/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: talks
+    values:
+      layout: talk
+
+exclude:
+  - tests
+  - README.md

@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -6,6 +9,8 @@
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="An online seminar series in distributed computing (DC) and related areas, making talks accessible to a global audience.">
   <meta property="og:site_name" content="DC Plus Talks">
+  <link rel="canonical" href="https://dcplustalks.github.io/">
+  <meta property="og:url" content="https://dcplustalks.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="DC Plus Talks · Distributed computing seminars">
   <meta property="og:description" content="An online seminar series in distributed computing (DC) and related areas, making talks accessible to a global audience.">
@@ -47,13 +52,14 @@
           <p class="overline"><span></span>Online seminar series</p>
           <h1>Distributed<br>computing <em>talks.</em></h1>
           <p class="hero-desc">A seminar series on distributed computing and related areas, bringing research talks to a global audience.</p>
-          <div class="hero-actions"><a class="button button-accent" href="instructions-audience.html#subscribe">Subscribe to talks</a><a class="button button-outline" href="past-talks.html" data-archive-link>Browse past talks</a></div>
+          <p class="hero-format">Online via Zoom. The next date will be announced here.</p>
+          <div class="hero-actions">{% include subscribe-link.html class="button button-accent" %}<a class="button button-outline" href="suggest-talk.html" data-archive-link>Suggest a talk</a></div>
         </div>
         <img class="hero-art" src="assets/network.webp" width="1340" height="980" alt="" fetchpriority="high">
       </div>
     </section>
     <div class="wrap schedule-layout">
-      <section class="schedule-column"><div class="schedule-heading"><h2 class="section-title">Seminar schedule</h2><a class="subscribe-link" href="instructions-audience.html#subscribe">Subscribe to talks</a></div>
+      <section class="schedule-column"><div class="schedule-heading"><h2 class="section-title">Seminar schedule</h2>{% include subscribe-link.html class="subscribe-link" %}</div>
         <div id="home-upcoming"><noscript><p>Enable JavaScript to view the schedule, or <a href="data/talks.json">open the talk list</a>.</p></noscript></div>
         <div class="series-note"><h3>About the series</h3><p>We host regular talks on distributed computing and related topics. Speakers address a broad audience, with an emphasis on clarity and accessibility.</p></div>
       </section>
