@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -42,17 +45,23 @@
   </header>
   <main id="main" tabindex="-1">
     <header class="page-intro"><div class="wrap"><a class="back-home" href="index.html">DC Plus Talks</a><h1>Organizers</h1><p>The people organizing DC Plus Talks.</p></div></header>
-    <div class="wrap simple-reading"><div class="reading"><section id="active-organizers">
-<h2>Active organizers</h2><ul class="people"><li><a href="https://sites.google.com/site/gopalpandurangan/home">Gopal Pandurangan</a><span>University of Houston</span></li><li><a href="https://aayush.work/">Aayush Gupta</a><span>Google Cloud</span></li></ul></section>
-<section id="contact">
-<h2>Contact</h2><p>For seminar questions or help joining a talk, email Gopal Pandurangan at <a href="mailto:gpandurangan@uh.edu">gpandurangan@uh.edu</a>.</p></section></div></div>
-  </main>
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <div><a class="brand" aria-label="DC Plus Talks home" href="index.html"><span class="monogram" aria-hidden="true">dc<sup>+</sup></span><span>DC Plus Talks</span></a><p>An online seminar series in distributed computing.</p></div>
-      <nav aria-label="Footer navigation"><a href="credits.html">Organizers &amp; contact</a><a href="suggest-talk.html">Suggest a talk</a></nav>
+    <div class="wrap simple-reading">
+      <div class="reading">
+        <section id="contact">
+          <h2>Contact</h2>
+          <p>For questions about the series or help joining a talk, email the organizers at <a href="mailto:{{ site.contact_email | escape }}">{{ site.contact_email | escape }}</a>.</p>
+          <p>You can also reach Gopal Pandurangan directly at <a href="mailto:gpandurangan@uh.edu">gpandurangan@uh.edu</a>.</p>
+        </section>
+        <section id="active-organizers">
+          <h2>Active organizers</h2>
+          <ul class="people">
+            <li><a href="https://sites.google.com/site/gopalpandurangan/home">Gopal Pandurangan</a><span>University of Houston</span></li>
+            <li><a href="https://aayush.work/">Aayush Gupta</a><span>Google Cloud</span></li>
+          </ul>
+        </section>
+      </div>
     </div>
-    <div class="wrap copyright">© <span data-year></span> DC Plus Talks. All rights reserved.</div>
-  </footer>
+  </main>
+  {% include footer.html %}
 </body>
 </html>

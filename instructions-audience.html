@@ -46,7 +46,14 @@ layout: null
   </header>
   <main id="main" tabindex="-1">
     <header class="page-intro"><div class="wrap"><a class="back-home" href="index.html">DC Plus Talks</a><h1>Audience guide</h1><p>How to attend a live seminar, ask a question or find a recording.</p></div></header>
-    <div class="wrap reading-layout"><aside class="contents"><h2>On this page</h2><a href="#subscribe">Talk subscriptions</a><a href="#tuning-in">Tuning in</a><a href="#joining-the-live-zoom-talk">Joining the live Zoom talk</a></aside><div class="reading">
+    <div class="wrap reading-layout">
+      <aside class="contents">
+        <h2>On this page</h2>
+        <a href="#subscribe">Talk subscriptions</a>
+        <a href="#tuning-in">Recordings and Bluesky</a>
+        <a href="#joining-the-live-zoom-talk">Joining the live Zoom talk</a>
+      </aside>
+      <div class="reading">
 <section id="subscribe">
   <h2>Talk subscriptions</h2>
   {% assign signup = site.google_group | default: site.email_signup_url %}
@@ -90,16 +97,15 @@ layout: null
   </div>
 </section>
 <section id="tuning-in">
-<h2>Tuning in</h2>
-<p>There are two main ways to follow a DC Plus talk:</p>
-<ul>
-<li> <strong>Join the live session.</strong> You can participate in the interactive Zoom meeting using a computer or a mobile device (laptop, tablet, or smartphone). If you want to be seen and heard, you’ll need a camera and a microphone. The Zoom meeting link will be posted on the <a href="next-talk.html">Upcoming talks</a> page. </li>
-<li> <strong>Watch the recording later.</strong> Find the talk in <a href="past-talks.html">Past talks</a> and open its page for any published recording or slides. For help finding a recording, <a href="credits.html">contact the organizers</a>. </li>
-</ul>
+  <h2>Recordings and Bluesky</h2>
+  <p>When speakers agree to share a recording, we post it on the <a href="{{ site.youtube_url | escape }}">DC Plus Talks YouTube channel</a>. You can also open a talk in <a href="past-talks.html">Past talks</a> to find its recording and slides when available.</p>
+  <p>For help finding a recording, <a href="credits.html#contact">contact the organizers</a>.</p>
+  <p>For seminar announcements, follow <a href="{{ site.bluesky_url | escape }}">DC Plus Talks on Bluesky</a>.</p>
 </section>
 
 <section id="joining-the-live-zoom-talk">
 <h2>Joining the live Zoom talk</h2>
+<p>You can join from a computer, tablet or smartphone. You’ll need a camera to appear on video and a microphone to ask questions aloud.</p>
 <h3>Before the talk</h3>
 <ul>
 <li> DC Plus talks are hosted via <strong>Zoom</strong>. A free Zoom account may be required to join, depending on the meeting settings. </li>
@@ -120,12 +126,6 @@ layout: null
 </ul>
 </section></div></div>
   </main>
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <div><a class="brand" aria-label="DC Plus Talks home" href="index.html"><span class="monogram" aria-hidden="true">dc<sup>+</sup></span><span>DC Plus Talks</span></a><p>An online seminar series in distributed computing.</p></div>
-      <nav aria-label="Footer navigation"><a href="credits.html">Organizers &amp; contact</a><a href="suggest-talk.html">Suggest a talk</a></nav>
-    </div>
-    <div class="wrap copyright">© <span data-year></span> DC Plus Talks. All rights reserved.</div>
-  </footer>
+  {% include footer.html %}
 </body>
 </html>
