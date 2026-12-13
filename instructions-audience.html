@@ -46,10 +46,16 @@ layout: null
   </header>
   <main id="main" tabindex="-1">
     <header class="page-intro"><div class="wrap"><a class="back-home" href="index.html">DC Plus Talks</a><h1>Audience guide</h1><p>How to attend a live seminar, ask a question or find a recording.</p></div></header>
-    <div class="wrap reading-layout"><aside class="contents"><h2>On this page</h2><a href="#subscribe">Calendar and RSS</a><a href="#tuning-in">Tuning in</a><a href="#joining-the-live-zoom-talk">Joining the live Zoom talk</a></aside><div class="reading">
+    <div class="wrap reading-layout"><aside class="contents"><h2>On this page</h2><a href="#subscribe">Talk subscriptions</a><a href="#tuning-in">Tuning in</a><a href="#joining-the-live-zoom-talk">Joining the live Zoom talk</a></aside><div class="reading">
 <section id="subscribe">
-  <h2>Calendar and RSS subscriptions</h2>
-  {% if site.email_signup_url and site.email_signup_url != empty %}<p><a class="button button-solid" href="{{ site.email_signup_url | escape }}">Sign up for email announcements</a></p>{% endif %}
+  <h2>Talk subscriptions</h2>
+  {% if site.email_signup_url and site.email_signup_url != empty %}
+  <h3 id="email-announcements">Email announcements</h3>
+  <p>Get upcoming talks and schedule changes in your inbox. Send a blank email from the address where you want to receive announcements, then follow the instructions in the confirmation email.</p>
+  <p><a class="button button-solid" href="mailto:dcplustalks-announce+subscribe@googlegroups.com">Subscribe by email</a></p>
+  <p>You can also <a href="{{ site.email_signup_url | escape }}">join through Google Groups</a>. To <a href="mailto:dcplustalks-announce+unsubscribe@googlegroups.com">unsubscribe by email</a>, send from the same address.</p>
+  {% endif %}
+  <h3>Calendar</h3>
   <p>Subscribe to the seminar calendar and every talk appears in your own calendar, linked to its talk page. Your calendar app picks up new talks and schedule changes on its own, though this can take several hours.</p>
   <div class="calendar-subscribe">
     <a class="button button-solid" href="https://calendar.google.com/calendar/render?cid=webcal://dcplustalks.github.io/talks.ics">Add to Google Calendar</a>
@@ -61,7 +67,8 @@ layout: null
     <button type="button" hidden>Copy calendar address</button>
     <span role="status"></span>
   </div>
-  <p>To follow announcements in a feed reader instead, add this RSS feed. Each announcement links to the talk page with the schedule and materials.</p>
+  <h3>RSS</h3>
+  <p>To follow announcements in a feed reader, add this RSS feed. Each announcement links to the talk page with the schedule and materials.</p>
   <div class="feed-controls">
     <a href="announcements.xml">https://dcplustalks.github.io/announcements.xml</a>
     <button type="button" hidden>Copy feed address</button>

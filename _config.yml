@@ -1,7 +1,7 @@
 url: https://dcplustalks.github.io
 timezone: UTC
-# Public HTTPS join page for the organizers’ announcement list, when available.
-email_signup_url: ""
+# Public Google Group for seminar announcements.
+email_signup_url: "https://groups.google.com/g/dcplustalks-announce"
 future: true
 
 collections:
