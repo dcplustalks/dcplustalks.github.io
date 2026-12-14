@@ -410,14 +410,11 @@
       }
       if (entries.length || omitted) continue;
       if (container === past) container.append(empty(heading, 'No past talks yet', 'Talks will appear here after they take place, with any published slides and recordings.'));
-      else if (previous.length) container.append(empty(heading, 'Next talk to be announced', pending, 'past-talks.html', 'Browse past talks'));
+      else if (container === next && previous.length) container.append(empty(heading, 'Next talk to be announced', pending, 'past-talks.html', 'Browse past talks'));
       else container.append(empty(heading, 'Next talk to be announced', pending));
     }
     const archiveLink = document.querySelector('[data-archive-link]');
-    if (archiveLink && previous.length) {
-      archiveLink.textContent = 'Browse past talks';
-      archiveLink.href = 'past-talks.html';
-    }
+    if (archiveLink) archiveLink.hidden = previous.length === 0;
     for (const section of calendars) {
       mountCalendar(section, records, upcoming[0]);
       if (!loaded || omitted) section.append(el('p', 'Some calendar entries could not be loaded.'));

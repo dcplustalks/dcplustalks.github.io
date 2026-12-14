@@ -12,12 +12,26 @@ test('all pages, including nested talks, have the same rendered footer', () => {
   const shared = footer('index.html');
   assert.ok(shared?.includes('data-year'));
   assert.match(shared, /href="\/credits\.html"/);
-  assert.match(shared, /href="\/suggest-talk\.html"/);
+  assert.doesNotMatch(shared, /suggest-talk\.html/);
   const pages = readdirSync(site).filter(file => file.endsWith('.html'));
   for (const talk of JSON.parse(read('data/talks.json'))) {
     pages.push(`talks/${talk.id}/index.html`);
   }
   for (const page of pages) assert.equal(footer(page), shared, page);
+});
+
+test('the homepage offers suggestions only in the main menu and Taking part', () => {
+  const home = read('index.html');
+  assert.equal(home.match(/href="\/?suggest-talk\.html"/g)?.length, 2);
+  const guides = main('index.html').match(/<section class="guides">[\s\S]*?<\/section>/)?.[0];
+  assert.match(guides, /href="suggest-talk\.html"/);
+  assert.match(home, /href="past-talks\.html" data-archive-link hidden/);
+});
+
+test('the Contact page keeps the organizer credit separate from signup and suggestions', () => {
+  const contact = main('credits.html');
+  assert.doesNotMatch(contact, /suggest-talk\.html|Speaker suggestions|Talk announcements|#subscribe|#email-announcements/i);
+  assert.match(contact, /class="website-maintainer"[^>]*>.*Website Administrator and Maintainer.*<a href="https:\/\/[^"]+">[^<]+<\/a>/);
 });
 
 test('the archive and audience guide link to the same public profiles as the footer', () => {
@@ -105,6 +119,7 @@ test('the main menu includes Contact and identifies the current page', () => {
   const menu = file => read(file).match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
   const links = [...menu('index.html').matchAll(/href="\/([^"]+)"/g)].map(m => m[1]);
   assert.ok(links.includes('credits.html'));
+  assert.ok(links.includes('suggest-talk.html'));
   for (const file of links) {
     const active = [...menu(file).matchAll(/href="\/([^"]+)" aria-current="page"/g)];
     assert.deepEqual(active.map(m => m[1]), [file]);
