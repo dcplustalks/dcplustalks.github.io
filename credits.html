@@ -13,6 +13,7 @@ organizers:
   - name: Hongyan Ji
     affiliation: University of Iowa
     homepage: https://hongyanji.github.io/
+    website_maintainer: true
 ---
 <!doctype html>
 <html lang="en">
@@ -60,6 +61,10 @@ organizers:
         </li>
         {% endfor %}
       </ul>
+      {% assign maintainer = page.organizers | where: "website_maintainer", true | first %}
+      {% if maintainer %}
+      <p class="website-maintainer"><strong>Website Administrator and Maintainer</strong> — <a href="{{ maintainer.homepage | escape }}">{{ maintainer.name | escape }}</a></p>
+      {% endif %}
     </section>
     <div class="wrap simple-reading contact-options">
       <section class="reading">
