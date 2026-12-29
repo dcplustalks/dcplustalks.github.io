@@ -7,7 +7,7 @@ Each seminar has one Markdown file in [_talks](_talks/). GitHub Pages uses it fo
 1. Agree on the title, speaker and time. For a new series, it can help to confirm two or three speakers before advertising a regular schedule.
 2. Open [_talks](_talks/) on GitHub, select **Add file → Create new file**, and choose a short filename using lowercase letters, digits and hyphens, such as `speaker-short-topic.md`. Keep the filename when a talk is rescheduled.
 3. Paste the template below, including both lines of three hyphens. Replace the example values. The required fields are `title`, `speaker` and `start`. Omit any optional fields whose values you do not yet have.
-4. Commit to `main` or merge a pull request. Once the Pages deployment succeeds, open the talk from the schedule and select **Copy link** above its title. If your browser blocks clipboard access, copy the address from **Permanent link**. For the example filename, the permanent path is `/talks/speaker-short-topic/`. The same link works before and after the talk.
+4. Commit to `main` or merge a pull request. Once the Pages deployment succeeds, open the talk from the schedule and select **Copy link** near its title. If your browser blocks clipboard access, copy the address from **Permanent link**. For the example filename, the permanent path is `/talks/speaker-short-topic/`. The same link works before and after the talk.
 
 ```yaml
 ---
@@ -57,6 +57,7 @@ The [homepage](https://dcplustalks.github.io/#email-announcements) and [audience
 
 - **Organizers.** Edit the `organizers` list at the top of [credits.html](credits.html). Each entry has a name, affiliation and public HTTPS homepage. At handover, move `website_maintainer: true` to the new maintainer’s entry. This updates the public credit only. Manage GitHub permissions separately. Keep personal forwarding addresses private.
 - **Inbox filters.** The contact, speaker and suggestion links prefill “DC Plus Talks inquiry”, “DC Plus Talks slides” and “DC Plus Talks suggestion”. Keep Gmail’s global forwarding off. Use [a separate filter for each verified destination](https://support.google.com/mail/answer/10957?hl=en) and review the inbox for messages with different subjects. Keep these filters in sync with the links and remove departing recipients’ filters and forwarding addresses at handover.
+- **Schedule.** [Upcoming talks](https://dcplustalks.github.io/next-talk.html) lists scheduled talks. The [homepage calendar](https://dcplustalks.github.io/#calendar) marks talk dates. Select a date to open or close its details. To link to an expanded day, use `https://dcplustalks.github.io/?date=YYYY-MM-DD#calendar` with the visitor’s local date. Share the permanent talk page for audiences across time zones.
 - **Calendar and RSS.** Both are generated at publication from the talk files. The [audience guide](instructions-audience.html) has calendar and reader instructions. The JSON at `/data/talks.json` is generated for the browser.
 - **Series inbox.** Check `dcplustalks@gmail.com` for questions, slides and suggestions, especially before a talk. The [Contact page](https://dcplustalks.github.io/credits.html#contact), [speaker guide](instructions-speakers.html) and [suggestion page](suggest-talk.html) all use `contact_email` in [_config.yml](_config.yml). If it changes, also update the Substack welcome email.
 - **Sharing.** The talk layout builds each page’s title, description and Open Graph tags into the HTML. The series image is `assets/social-card.jpg`.
@@ -79,7 +80,7 @@ Publish for **Anyone with the link** as a responder. Keep **Limit to 1 response*
 
 - **Announcements.** Once the talk page is live, use **Copy link** and post the permanent link, title, speaker and time with time zone on [Bluesky](https://bsky.app/profile/dcplustalks.bsky.social). If a talk moves, post the new time with the same link. Publishing on GitHub does not post to social media.
 - **Recordings.** With the speaker’s permission, publish the video on the [DC Plus Talks YouTube channel](https://www.youtube.com/@dcplustalks). Put the talk page in the video description. Open the video while signed out, then add its individual watch URL to `recording` in the talk’s Markdown file. Check the **Recording** link on the published talk page.
-- **Changing accounts.** Edit `contact_email`, `youtube_url` or `bluesky_url` in [_config.yml](_config.yml) and update the corresponding link in this guide. Rebuild and check the [shared footer](_includes/footer.html), [Past talks](past-talks.html), the [audience guide](instructions-audience.html) and [Contact](credits.html). The footer uses inline [Simple Icons](https://github.com/simple-icons/simple-icons) and loads no social media scripts.
+- **Changing accounts.** Edit `contact_email`, `youtube_url` or `bluesky_url` in [_config.yml](_config.yml) and update the corresponding link in this guide. Rebuild and check the [shared footer](_includes/footer.html), the [audience guide](instructions-audience.html) and [Contact](credits.html). The footer uses inline [Simple Icons](https://github.com/simple-icons/simple-icons) and loads no social media scripts.
 
 ## When an organizer leaves
 

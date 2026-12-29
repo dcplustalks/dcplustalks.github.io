@@ -31,79 +31,78 @@ layout: null
   <a class="skip" href="#main">Skip to content</a>
   {% include header.html %}
   <main id="main" tabindex="-1">
-    <header class="page-intro"><div class="wrap"><a class="back-home" href="index.html">DC Plus Talks</a><h1>Audience guide</h1><p>How to attend a live seminar, ask a question or find a recording.</p></div></header>
+    <header class="page-intro"><div class="wrap"><h1>Audience guide</h1><p>How to attend a live seminar, ask a question or find a recording.</p></div></header>
     <div class="wrap reading-layout">
       <aside class="contents">
         <h2>On this page</h2>
         <a href="#subscribe">Talk subscriptions</a>
         <a href="#tuning-in">Recordings and Bluesky</a>
-        <a href="#joining-the-live-zoom-talk">Joining the live Zoom talk</a>
+        <a href="#joining-the-live-zoom-talk">Joining on Zoom</a>
       </aside>
       <div class="reading">
-<section id="subscribe">
-  <h2>Talk subscriptions</h2>
-  {% if site.substack_url and site.substack_url != empty %}
-  <h3 id="email-announcements">Email announcements</h3>
-  <p>Get talk dates, Zoom details and schedule changes for free. Enter your email below, click <strong>Subscribe</strong> and check your inbox for a confirmation link from Substack.</p>
-  {% include email-signup.html %}
-  <p>If a new tab opens, check your inbox before submitting again. Look for <strong>Please confirm your subscription</strong> from DC Plus Talks. If it’s missing, check your spam folder or <a href="credits.html#contact">contact the organizers</a>.</p>
-  <p>Substack manages the list. You can unsubscribe at the bottom of any announcement.</p>
-  {% endif %}
-  {% if site.google_group and site.google_group != empty %}
-  <details class="legacy-list">
-    <summary>Already subscribed through Google Groups?</summary>
-    <p>Your original subscription is separate. To leave that list, send a blank message from your subscribed address to <a href="mailto:{{ site.google_group | escape }}+unsubscribe@googlegroups.com">{{ site.google_group | escape }}+unsubscribe@googlegroups.com</a>.</p>
-  </details>
-  {% endif %}
-  <h3>Calendar</h3>
-  <p>Subscribe to the seminar calendar and every talk appears in your own calendar, linked to its talk page. Your calendar app picks up new talks and schedule changes on its own, though this can take several hours.</p>
-  <div class="calendar-subscribe">
-    <a class="button button-solid" href="https://calendar.google.com/calendar/render?cid=webcal://dcplustalks.github.io/talks.ics">Add to Google Calendar</a>
-    <a class="button button-solid" href="webcal://dcplustalks.github.io/talks.ics">Add to Apple Calendar or Outlook</a>
-  </div>
-  <p>For another calendar app, or if a button doesn’t open your calendar, subscribe using this address. In Google Calendar on a computer, click <strong>+</strong> next to <strong>Other calendars</strong>, then <strong>From URL</strong>.</p>
-  <div class="feed-controls">
-    <code>https://dcplustalks.github.io/talks.ics</code>
-    <button type="button" hidden>Copy calendar address</button>
-    <span role="status"></span>
-  </div>
-  <h3>RSS</h3>
-  <p>To follow announcements in a feed reader, add this RSS feed. Each announcement links to the talk page with the schedule and materials.</p>
-  <div class="feed-controls">
-    <a href="announcements.xml">https://dcplustalks.github.io/announcements.xml</a>
-    <button type="button" hidden>Copy feed address</button>
-    <span role="status"></span>
-  </div>
-</section>
-<section id="tuning-in">
-  <h2>Recordings and Bluesky</h2>
-  <p>When speakers agree to share a recording, we post it on the <a href="{{ site.youtube_url | escape }}">DC Plus Talks YouTube channel</a>. You can also open a talk in <a href="past-talks.html">Past talks</a> to find its recording and slides when available.</p>
-  <p>For help finding a recording, <a href="credits.html#contact">contact the organizers</a>.</p>
-  <p>For seminar announcements, follow <a href="{{ site.bluesky_url | escape }}">DC Plus Talks on Bluesky</a>.</p>
-</section>
+        <section id="subscribe">
+          <h2>Talk subscriptions</h2>
+          {% if site.substack_url and site.substack_url != empty %}
+          <h3 id="email-announcements">Email announcements</h3>
+          <p>Get free updates on talk dates, Zoom details and schedule changes. Enter your email, click <strong>Subscribe</strong> and confirm via the link Substack sends you.</p>
+          {% include email-signup.html %}
+          <details class="signup-help">
+            <summary>Subscription help</summary>
+            <p>If a new tab opens, check your inbox before trying again. Look for <strong>Please confirm your subscription</strong> from DC Plus Talks. If it’s missing, check spam or <a href="credits.html#contact">contact the organizers</a>.</p>
+            <p>Substack manages this list. You can unsubscribe at the bottom of any announcement.</p>
+          </details>
+          {% endif %}
+          {% if site.google_group and site.google_group != empty %}
+          <details class="legacy-list">
+            <summary>Already subscribed through Google Groups?</summary>
+            <p>To leave the separate Google Groups list, send a blank email from your subscribed address to <a href="mailto:{{ site.google_group | escape }}+unsubscribe@googlegroups.com">{{ site.google_group | escape }}+unsubscribe@googlegroups.com</a>.</p>
+          </details>
+          {% endif %}
+          <h3>Calendar</h3>
+          <p>Subscribe to add talks and links to your calendar automatically. Changes may take several hours to appear.</p>
+          <div class="calendar-subscribe">
+            <a class="button button-solid" href="https://calendar.google.com/calendar/render?cid=webcal://dcplustalks.github.io/talks.ics">Add to Google Calendar</a>
+            <a class="button button-solid" href="webcal://dcplustalks.github.io/talks.ics">Add to Apple Calendar or Outlook</a>
+          </div>
+          <p>You can also subscribe by URL in your calendar app. In Google Calendar on a computer, select <strong>+</strong> beside <strong>Other calendars</strong>, then <strong>From URL</strong>.</p>
+          <div class="feed-controls">
+            <code>https://dcplustalks.github.io/talks.ics</code>
+            <button type="button" hidden>Copy calendar address</button>
+            <span role="status"></span>
+          </div>
+          <h3>RSS</h3>
+          <p>Add this feed to your reader for announcements with links to talk details and materials.</p>
+          <div class="feed-controls">
+            <a href="announcements.xml">https://dcplustalks.github.io/announcements.xml</a>
+            <button type="button" hidden>Copy feed address</button>
+            <span role="status"></span>
+          </div>
+        </section>
 
-<section id="joining-the-live-zoom-talk">
-<h2>Joining the live Zoom talk</h2>
-<p>You can join from a computer, tablet or smartphone. You’ll need a camera to appear on video and a microphone to ask questions aloud.</p>
-<h3>Before the talk</h3>
-<ul>
-<li> DC Plus talks are hosted via <strong>Zoom</strong>. A free Zoom account may be required to join, depending on the meeting settings. </li>
-<li> Please visit the <a href="next-talk.html">Upcoming talks</a> page shortly before the talk begins to find the Zoom meeting link and any joining instructions. </li>
-<li> Please connect at least 5 minutes before the scheduled start time so that any technical issues can be resolved without interrupting the speaker. </li>
-<li> The recommended way to join is using the Zoom desktop or mobile app. Joining from a browser may work, but the app usually provides a more stable experience. </li>
-<li> If you are joining as an individual from a shared space, please use headphones. This helps prevent echo and feedback when you unmute to ask questions. </li>
-</ul>
-<h3>During the talk</h3>
-<ul>
-<li> <strong>Keep your microphone muted</strong> while the speaker is presenting, unless you are asking a question. This keeps background noise to a minimum. If you forget, the organizers may mute your microphone for you. </li>
-<li> <strong>Asking questions.</strong> We strongly encourage questions—this helps both the audience and the speaker. <ul>
-<li> The simplest option is to unmute and ask your question verbally when there is a natural pause, or when invited by the moderator. </li>
-<li> If you prefer not to speak, you can use the Zoom chat. You can either type your question in full, or write something like “??”. The moderator will keep an eye on the chat and interrupt the speaker at an appropriate moment. </li>
-</ul>
-</li>
-<li> If you are watching together with a group using a single Zoom connection, consider using a simple external or wireless microphone for the room. This can make it easier for the speaker and other attendees to hear questions clearly. </li>
-</ul>
-</section></div></div>
+        <section id="tuning-in">
+          <h2>Recordings and Bluesky</h2>
+          <p>We publish recordings on <a href="{{ site.youtube_url | escape }}">YouTube</a> with each speaker’s permission. Find available videos and slides in <a href="past-talks.html">Past talks</a> or <a href="credits.html#contact">contact the organizers</a> for help.</p>
+          <p>Follow <a href="{{ site.bluesky_url | escape }}">DC Plus Talks on Bluesky</a> for announcements.</p>
+        </section>
+
+        <section id="joining-the-live-zoom-talk">
+          <h2>Joining on Zoom</h2>
+          <h3>Before the talk</h3>
+          <ul>
+            <li>Find the Zoom link and instructions under <a href="next-talk.html">Upcoming talks</a>. Join at least <strong>5 minutes early</strong> to check your connection.</li>
+            <li>We recommend the Zoom app on your computer, tablet or phone. A browser may also work. Some meetings require a free Zoom account.</li>
+            <li>Use a microphone to speak and a camera to appear on video. Wear headphones in a shared space to prevent echo.</li>
+            <li>If your group shares one connection, consider an external or wireless microphone for the room.</li>
+          </ul>
+          <h3>During the talk</h3>
+          <ul>
+            <li><strong>Stay muted</strong> unless you’re speaking. Organizers may mute noisy microphones.</li>
+            <li>Questions are welcome. Unmute at a natural pause or when the moderator invites you to speak.</li>
+            <li>In chat, type your question or send “??” to signal that you’d like to speak. The moderator will find a moment to pause the talk.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
   </main>
   {% include footer.html %}
 </body>

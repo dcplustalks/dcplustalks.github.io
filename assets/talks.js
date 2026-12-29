@@ -216,7 +216,7 @@
     actions.append(details);
     hero.classList.add('featured-talk');
     // First-time visitors still learn what the series is while a talk replaces the introduction.
-    const series = el('p', 'DC Plus Talks is an online seminar series on distributed computing and related areas, bringing research talks to a global audience.', 'hero-series');
+    const series = el('p', 'DC Plus Talks is an online seminar on distributed computing and related fields.', 'hero-series');
     hero.replaceChildren(label, talkHeading(talk, 'h1'), el('p', byline(talk), 'hero-desc'),
       timeRange(talk, 'featured-time'), actions, series);
   }
@@ -263,30 +263,31 @@
     return button;
   }
 
-  // Opens on the day of the next talk (or today when none is scheduled), unless ?date=YYYY-MM-DD asks for another day.
-  function mountCalendar(section, talks, next) {
+  function requestedDate(search) {
+    const date = new URLSearchParams(search).get('date');
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(zonedInstant(date + 'T00:00Z')) ? date : null;
+  }
+
+  // Start near the next talk, but only show details for an explicit day selection or a dated link.
+  function mountCalendar(section, talks, next, requested) {
     const first = next ? new Date(next.start) : new Date();
-    let selected = new Date(first.getFullYear(), first.getMonth(), first.getDate());
-    const requested = new URLSearchParams(window.location.search).get('date');
-    if (/^\d{4}-\d{2}-\d{2}$/.test(requested || '') && Number.isFinite(zonedInstant(requested + 'T00:00Z'))) {
-      selected = new Date(requested + 'T00:00:00');
-    }
+    let cursor = requested ? new Date(requested + 'T00:00:00') : first;
     if (!section.id && !document.getElementById('calendar')) section.id = 'calendar';
     const header = el('div', '', 'calendar-header');
     const title = el('h2');
     title.setAttribute('aria-live', 'polite');
     const controls = el('div', '', 'calendar-controls');
-    function navigate(year, month, day, focus) {
-      selected = new Date(year, month, day);
-      draw(focus);
+    function navigate(year, month, day, options) {
+      cursor = new Date(year, month, day);
+      draw(options);
     }
     function changeMonth(offset) {
-      const last = new Date(selected.getFullYear(), selected.getMonth() + offset + 1, 0).getDate();
-      navigate(selected.getFullYear(), selected.getMonth() + offset, Math.min(selected.getDate(), last), false);
+      const last = new Date(cursor.getFullYear(), cursor.getMonth() + offset + 1, 0).getDate();
+      navigate(cursor.getFullYear(), cursor.getMonth() + offset, Math.min(cursor.getDate(), last));
     }
     controls.append(
       calendarNavigation('‹', 'Previous month', () => changeMonth(-1)),
-      calendarNavigation('Today', 'Show today', () => { const now = new Date(); navigate(now.getFullYear(), now.getMonth(), now.getDate(), false); }),
+      calendarNavigation('Today', 'Show today', () => { const now = new Date(); navigate(now.getFullYear(), now.getMonth(), now.getDate()); }),
       calendarNavigation('›', 'Next month', () => changeMonth(1))
     );
     header.append(title, controls);
@@ -298,9 +299,11 @@
     info.setAttribute('aria-live', 'polite');
     section.replaceChildren(header, weekdays, grid, info);
 
-    function draw(focus) {
-      const year = selected.getFullYear(), month = selected.getMonth();
-      title.textContent = selected.toLocaleDateString('en-US', {year:'numeric', month:'long'});
+    function draw({focus = false, expanded = false} = {}) {
+      info.hidden = !expanded;
+      info.replaceChildren();
+      const year = cursor.getFullYear(), month = cursor.getMonth();
+      title.textContent = cursor.toLocaleDateString('en-US', {year:'numeric', month:'long'});
       grid.replaceChildren();
       const offset = new Date(year, month, 1).getDay();
       for (let i = 0; i < offset; i++) grid.append(el('span', '', 'calendar-blank'));
@@ -311,9 +314,9 @@
         const titles = scheduled.map(talk => talk.title);
         const button = el('button', String(day), 'calendar-day');
         button.type = 'button';
-        const active = day === selected.getDate();
+        const active = day === cursor.getDate();
         button.tabIndex = active ? 0 : -1;
-        button.setAttribute('aria-pressed', String(active));
+        button.setAttribute('aria-pressed', String(active && expanded));
         button.setAttribute('aria-label', [localDateString(date), ...titles].join(' · '));
         if (dateStamp(date) === dateStamp(new Date())) {
           button.classList.add('is-today');
@@ -323,23 +326,26 @@
           button.classList.add('has-events');
           button.title = titles.join(' · ');
         }
-        button.addEventListener('click', () => navigate(year, month, day, true));
+        button.addEventListener('click', () => {
+          navigate(year, month, day, {focus: true, expanded: !active || !expanded});
+        });
         grid.append(button);
         if (active) {
           if (focus) button.focus();
-          info.replaceChildren(el('h3', localDateString(date)));
+          if (!expanded) continue;
+          info.append(el('h3', localDateString(date)));
           for (const talk of scheduled) info.append(renderCard(talk, {past: endTime(talk) <= Date.now(), heading: 'h4'}));
           if (!scheduled.length) info.append(el('p', 'No talks scheduled for this day.'));
         }
       }
     }
     grid.addEventListener('keydown', event => {
-      const steps = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7, Home:-selected.getDay(), End:6-selected.getDay()};
+      const steps = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7, Home:-cursor.getDay(), End:6-cursor.getDay()};
       if (!(event.key in steps)) return;
       event.preventDefault();
-      navigate(selected.getFullYear(), selected.getMonth(), selected.getDate() + steps[event.key], true);
+      navigate(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + steps[event.key], {focus: true});
     });
-    draw(false);
+    draw({expanded: Boolean(requested)});
   }
 
   async function readData(file) {
@@ -348,17 +354,18 @@
     return response.json();
   }
 
-  function empty(heading, message, detail, target, label) {
-    const section = el('div', '', 'schedule-empty');
-    section.append(el(heading, message), el('p', detail));
-    if (target) section.append(link(label, target));
-    return section;
-  }
-
   async function mount() {
     const home = document.querySelector('#home-upcoming'), next = document.querySelector('#next-talks');
     const past = document.querySelector('#past-talks'), detail = document.querySelector('#talk-detail');
-    const calendars = [...document.querySelectorAll('[data-calendar]')];
+    const calendar = document.querySelector('[data-calendar]');
+    const requested = requestedDate(window.location.search);
+    // Keep bookmarks from when Upcoming talks also contained the month view.
+    if (next && (requested || window.location.hash === '#calendar')) {
+      const target = new URL('#calendar', base);
+      if (requested) target.searchParams.set('date', requested);
+      window.location.replace(target.href);
+      return;
+    }
     const eventActions = document.querySelector('[data-calendar-actions]');
     const now = Date.now();
     for (const time of document.querySelectorAll('time[data-local-time][datetime]')) {
@@ -372,7 +379,7 @@
     for (const zoom of document.querySelectorAll('[data-zoom-until]')) {
       zoom.hidden = Date.parse(zoom.dataset.zoomUntil) <= now;
     }
-    if (!home && !next && !past && !detail && !eventActions && !calendars.length) return;
+    if (!home && !next && !past && !detail && !eventActions && !calendar) return;
     let data = null;
     try { data = await readData('talks'); }
     catch (error) { console.error('Talk data:', error.message); }
@@ -393,7 +400,6 @@
       return;
     }
     const {upcoming, past: previous} = divideTalks(records, now);
-    const pending = 'The date, speaker and joining details will appear here when confirmed.';
     for (const [container, entries] of [[home, upcoming], [next, upcoming], [past, previous]]) {
       if (!container) continue;
       container.replaceChildren();
@@ -409,20 +415,21 @@
         for (const talk of entries) container.append(renderCard(talk, {past: container === past, heading}));
       }
       if (entries.length || omitted) continue;
-      if (container === past) container.append(empty(heading, 'No past talks yet', 'Talks will appear here after they take place, with any published slides and recordings.'));
-      else if (container === next && previous.length) container.append(empty(heading, 'Next talk to be announced', pending, 'past-talks.html', 'Browse past talks'));
-      else container.append(empty(heading, 'Next talk to be announced', pending));
+      const notice = el('div', '', 'schedule-empty');
+      notice.append(el(heading, container === past ? 'No past talks yet' : 'Next talk to be announced'));
+      if (container === next && previous.length) notice.append(link('Browse past talks', 'past-talks.html'));
+      container.append(notice);
     }
     const archiveLink = document.querySelector('[data-archive-link]');
     if (archiveLink) archiveLink.hidden = previous.length === 0;
-    for (const section of calendars) {
-      mountCalendar(section, records, upcoming[0]);
-      if (!loaded || omitted) section.append(el('p', 'Some calendar entries could not be loaded.'));
+    if (calendar) {
+      mountCalendar(calendar, records, upcoming[0], requested);
+      if (!loaded || omitted) calendar.append(el('p', 'Some calendar entries could not be loaded.'));
     }
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {validateTalk, divideTalks, dayContains, resourceURL, ics, googleCalendarURL, timeText};
+    module.exports = {validateTalk, divideTalks, dayContains, requestedDate, resourceURL, ics, googleCalendarURL, timeText};
   } else {
     mount();
   }

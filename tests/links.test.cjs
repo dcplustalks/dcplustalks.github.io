@@ -17,7 +17,11 @@ test('all pages, including nested talks, have the same rendered footer', () => {
   for (const talk of JSON.parse(read('data/talks.json'))) {
     pages.push(`talks/${talk.id}/index.html`);
   }
-  for (const page of pages) assert.equal(footer(page), shared, page);
+  for (const page of pages) {
+    assert.equal(footer(page), shared, page);
+    assert.match(read(page), /aria-label="DC Plus Talks home" href="\/"/, page);
+    assert.doesNotMatch(main(page), /class="back-home"/, page);
+  }
 });
 
 test('the homepage offers suggestions only in the main menu and Taking part', () => {
@@ -28,18 +32,28 @@ test('the homepage offers suggestions only in the main menu and Taking part', ()
   assert.match(home, /href="past-talks\.html" data-archive-link hidden/);
 });
 
+test('the month view lives on the homepage and Upcoming links to it', () => {
+  const home = main('index.html');
+  assert.equal(home.match(/data-calendar\b/g)?.length, 1);
+  assert.match(home, /id="calendar"/);
+  assert.doesNotMatch(home, /About the series|The next date will be announced/);
+  const upcoming = main('next-talk.html');
+  assert.doesNotMatch(upcoming, /data-calendar/);
+  assert.match(upcoming, /href="index.html#calendar"/);
+});
+
 test('the Contact page keeps the organizer credit separate from signup and suggestions', () => {
   const contact = main('credits.html');
   assert.doesNotMatch(contact, /suggest-talk\.html|Speaker suggestions|Talk announcements|#subscribe|#email-announcements/i);
   assert.match(contact, /class="website-maintainer"[^>]*>.*Website Administrator and Maintainer.*<a href="https:\/\/[^"]+">[^<]+<\/a>/);
 });
 
-test('the archive and audience guide link to the same public profiles as the footer', () => {
+test('the archive keeps YouTube in the footer and the audience guide retains both profiles', () => {
   const links = footer('index.html');
   const youtube = links.match(/href="(https:\/\/www\.youtube\.com\/@[^"]+)"/)?.[1];
   const bluesky = links.match(/href="(https:\/\/bsky\.app\/profile\/[^"]+)"/)?.[1];
   assert.ok(youtube && bluesky);
-  assert.ok(main('past-talks.html').includes(`href="${youtube}"`));
+  assert.equal(read('past-talks.html').split(`href="${youtube}"`).length - 1, 1);
   const guide = main('instructions-audience.html');
   for (const url of [youtube, bluesky]) assert.ok(guide.includes(`href="${url}"`));
   assert.ok(guide.includes('href="credits.html#contact"'));
@@ -110,7 +124,8 @@ test('the homepage and audience guide offer the same direct email signup', () =>
     assert.doesNotMatch(page, /\+subscribe@googlegroups\.com|Copy subscription address/i);
     assert.match(page, /confirm/i);
   }
-  assert.ok(home.includes('href="#email-announcements"'));
+  assert.doesNotMatch(home, /href="#email-announcements"/);
+  assert.match(guide, /<details class="signup-help">[\s\S]*?Please confirm your subscription[\s\S]*?<\/details>/);
   assert.ok(next.includes('href="instructions-audience.html#email-announcements"'));
   assert.match(guide, /unsubscribe at the bottom/i);
 });

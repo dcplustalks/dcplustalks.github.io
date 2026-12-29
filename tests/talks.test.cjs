@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync, existsSync} = require('node:fs');
 const path = require('node:path');
-const {validateTalk, divideTalks, dayContains, resourceURL, ics, googleCalendarURL, timeText} = require('../assets/talks.js');
+const {validateTalk, divideTalks, dayContains, requestedDate, resourceURL, ics, googleCalendarURL, timeText} = require('../assets/talks.js');
 
 const base = {id: 'sample-schedule-test', title: 'Time & clocks', speaker: 'Test speaker', start: '2026-02-12T18:00:00+01:00'};
 const site = process.env.DCPLUS_SITE_DIR || path.resolve(__dirname, '../_site');
@@ -63,6 +63,14 @@ test('a talk without an end remains open for one elapsed hour, including across 
   assert.deepEqual(divideTalks([talk], finish).past, [talk]);
   assert.match(ics(talk), /DTSTART:20260308T063000Z\r\nDTEND:20260308T073000Z/);
   assert.equal(new URL(googleCalendarURL(talk)).searchParams.get('dates'), '20260308T063000Z/20260308T073000Z');
+});
+
+test('calendar bookmarks accept only real dates in YYYY-MM-DD format', () => {
+  assert.equal(requestedDate('?date=2028-02-29&ref=share'), '2028-02-29');
+  for (const date of ['', '2027-02-29', '2027-04-31', '2027-00-01', '2027-3-1', '2027-01-01T16:00Z']) {
+    assert.equal(requestedDate('?date=' + date), null);
+  }
+  assert.equal(requestedDate('?other=2027-03-01'), null);
 });
 
 test('a midnight end belongs exclusively to the preceding calendar day', () => {

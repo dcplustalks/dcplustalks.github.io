@@ -33,17 +33,15 @@ layout: null
   {% include header.html %}
   <main id="main" tabindex="-1">
     <header class="page-intro">
-      <div class="wrap archive-intro">
-        <div>
-          <a class="back-home" href="index.html">DC Plus Talks</a>
-          <h1>Past talks</h1>
-          <p>Find slides and recordings on each talk’s page when available.</p>
-        </div>
-        <a class="button button-quiet" href="{{ site.youtube_url | escape }}">{% include youtube-icon.svg %}YouTube channel</a>
+      <div class="wrap">
+        <h1>Past talks</h1>
+        <p>Find slides and recordings on each talk’s page when available.</p>
       </div>
     </header>
     <div class="wrap simple-reading">
-      <section class="reading" aria-label="Seminar archive"><div id="past-talks"><noscript><p>Enable JavaScript to view the archive, or <a href="data/talks.json">open the talk list</a>.</p></noscript></div></section>
+      <section class="talk-list" aria-label="Seminar archive">
+        <div id="past-talks"><noscript><p>Enable JavaScript to view the archive, or <a href="data/talks.json">open the talk list</a>.</p></noscript></div>
+      </section>
     </div>
   </main>
   {% include footer.html %}

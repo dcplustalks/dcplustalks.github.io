@@ -56,7 +56,8 @@
 * {box-sizing: border-box;}
 [hidden] {display: none !important;}
 html {scroll-padding-top: 1.25rem;}
-body {margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); font-size: 1rem; line-height: 1.62;}
+body {margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--ink); background: var(--paper); font-family: var(--sans); font-size: 1rem; line-height: 1.62;}
+main {flex-grow: 1;}
 a {color: var(--link); text-decoration-thickness: .07em; text-underline-offset: .18em;}
 a:hover {text-decoration-thickness: .13em;}
 button {font: inherit; color: inherit; cursor: pointer;}
@@ -92,6 +93,7 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .hero-desc {color: #cedeDF; max-width: 27rem; line-height: 1.6; font-size: 1.09rem;}
 .hero-format {margin: .75rem 0 0; color: #f3c4a4; font-size: .98rem;}
 .hero-actions {display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.8rem;}
+[data-archive-link] {margin-top: 1.5rem;}
 .button {font-size: .94rem; display: inline-flex; justify-content: center; align-items: center; padding: .66rem 1.28rem; min-height: 2.8rem; text-decoration: none; border: 1px solid; border-radius: .24rem; font-weight: 650; line-height: 1.45;}
 .button:hover {text-decoration: underline;}
 .button-accent {color: #222b2c; background: #f3aa79; border-color: #f3aa79;}
@@ -103,7 +105,7 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .button-quiet:hover {background: var(--tint);}
 /* lighten: the artwork's own navy backdrop takes on whatever hero color is behind it, including the lighter dark-mode one. */
 .hero-art {width: 109%; max-width: none; height: auto; display: block; justify-self: center; pointer-events: none; mix-blend-mode: lighten; mask-image: linear-gradient(to right,transparent,black 7%,black 96%,transparent);}
-.section-title,.reading h2,.series-note h3,.guide-grid h3,.schedule-empty :is(h2,h3),.talk-card :is(h2,h3),.calendar-header h2 {font-family: var(--display); font-weight: 500; letter-spacing: -.035em;}
+.section-title,.reading h2,.guide-grid h3,.schedule-empty :is(h2,h3),.talk-card :is(h2,h3),.calendar-header h2 {font-family: var(--display); font-weight: 500; letter-spacing: -.035em;}
 .section-title {font-size: clamp(2.25rem, 3vw, 3rem); margin: 0 0 1.6rem;}
 .signup-band {background: var(--surface); border-bottom: 1px solid var(--line);}
 .signup-inner {display: grid; grid-template-columns: 1fr minmax(22rem, 30rem); align-items: center; gap: 2rem; padding-block: 1.75rem;}
@@ -113,19 +115,16 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .signup-form iframe {display: block; width: 100%; height: 150px; background: white; border: 0; border-radius: .4rem; color-scheme: light;}
 .signup-form p {margin-top: .35rem; color: var(--muted); font-size: .875rem; text-align: center;}
 .reading .signup-form {margin-block: 1rem;}
-.legacy-list {margin-top: 1rem; font-size: .95rem;}
-.legacy-list summary {color: var(--link); cursor: pointer; font-weight: 600;}
-.legacy-list p {margin-top: .5rem; overflow-wrap: anywhere;}
+:is(.legacy-list,.signup-help) {margin-top: 1rem; font-size: .95rem;}
+:is(.legacy-list,.signup-help) summary {color: var(--link); cursor: pointer; font-weight: 600;}
+:is(.legacy-list,.signup-help) p {margin-top: .5rem; overflow-wrap: anywhere;}
 .schedule-layout {display: grid; grid-template-columns: 1fr .85fr; gap: clamp(3rem, 7vw, 7rem); align-items: start; padding-block: clamp(2.5rem, 4.2vw, 4.1rem);}
 .schedule-layout > *,.reading-layout > * {min-width: 0;}
 .schedule-empty,.talk-card {position: relative; padding: 1.45rem 1.6rem; border: 1px solid var(--line); background: var(--surface); border-radius: .25rem;}
 .schedule-empty {border-top: 3px solid var(--accent);}
 .schedule-empty :is(h2,h3),.talk-card :is(h2,h3) {font-size: 1.85rem; margin: 0;}
-.schedule-empty p,.series-note p,.guide-grid p,.talk-meta,.talk-speaker,.calendar-details p {color: var(--muted);}
-.schedule-empty p {margin-top: .65rem; max-width: 34rem;}
+.guide-grid p,.talk-meta,.talk-speaker,.calendar-details p {color: var(--muted);}
 .schedule-empty a {display: inline-block; margin-top: .85rem; font-weight: 600;}
-.series-note {margin-top: 1.8rem;}
-.series-note h3 {font-size: 1.55rem; margin-bottom: .55rem;}
 .calendar-panel {border: 1px solid var(--line); border-radius: .32rem; padding: 1.4rem 1.5rem .95rem; background: var(--surface);}
 .section-kicker {font-size: .76rem; color: var(--muted); margin-bottom: 1.1rem;}
 .keyline {background: var(--accent); width: 1.15rem;}
@@ -163,11 +162,8 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .footer nav svg {color: var(--link); flex-shrink: 0;}
 .copyright {border-top: 1px solid var(--line); padding-block: .87rem;}
 .page-intro {padding: 2.25rem 0 2.55rem; border-bottom: 1px solid var(--line); background: var(--tint);}
-.back-home {font-size: .87rem; font-weight: 600;}
-.page-intro h1 {font: 500 clamp(3rem,5vw,4.6rem)/1.03 var(--display); letter-spacing: -.045em; margin: .85rem 0 .65rem;}
+.page-intro h1 {font: 500 clamp(3rem,5vw,4.6rem)/1.03 var(--display); letter-spacing: -.045em; margin: 0 0 .65rem;}
 .page-intro p {font-size: 1.12rem; color: var(--muted);}
-.archive-intro {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem;}
-.archive-intro .button {gap: .6rem;}
 .reading-layout {display: grid; grid-template-columns: minmax(12.5rem, 1fr) minmax(0, 3.2fr); gap: clamp(2rem,5vw,5rem); padding-block: 3rem 4.5rem;}
 .contents {border-top: 2px solid var(--accent); padding-top: 1.05rem; align-self: start;}
 .contents h2 {font-size: .95rem; margin-bottom: .7rem;}
@@ -191,6 +187,7 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .website-maintainer {margin-top: 1.75rem; padding-top: 1.15rem; border-top: 1px solid var(--line); text-wrap: balance;}
 .website-maintainer a {display: inline-block;}
 .contact-options {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 2.5rem;}
+.talk-list {max-width: 48rem;}
 .simple-reading {padding-block: 3rem 4.5rem;}
 .guide-link {margin-top: 1.35rem;}
 .talk-card {margin-bottom: 1rem; overflow-wrap: anywhere;}
@@ -229,7 +226,8 @@ details summary {cursor: pointer; font-weight: 600; color: var(--link);}
 #talk-detail .add-calendar {margin: 0 0 2rem;}
 #talk-detail p + h2,[data-static-talk] h2 {margin-top: 2rem;}
 #talk-title {text-wrap: balance;}
-.talk-toolbar {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;}
+.talk-toolbar {margin-bottom: .65rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;}
+.talk-toolbar h1 {flex: 1 1 24rem; min-width: 0; margin: 0; font-size: clamp(2rem, 4.2vw, 3.65rem); line-height: 1.08;}
 #copy-talk-link {min-width: 7.75rem; min-height: 2.75rem; padding: .45rem .85rem; gap: .6rem; font-size: .9rem;}
 #copy-talk-link::before {content: ""; width: .66em; height: .8em; border: 1.5px solid; border-radius: .14em; box-shadow: -.21em .21em 0 -.08em var(--surface), -.21em .21em currentColor;}
 .talk-permalink {display: block; max-width: 35rem; margin-top: .85rem; font-size: .9rem; font-weight: 600;}

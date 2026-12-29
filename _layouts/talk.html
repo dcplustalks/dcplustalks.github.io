@@ -43,13 +43,12 @@
     <header class="page-intro">
       <div class="wrap">
         <div class="talk-toolbar">
-          <a class="back-home" href="{{ '/' | relative_url }}">DC Plus Talks</a>
+          <h1 id="talk-title">{{ page.title | escape }}</h1>
           <button type="button" class="button button-quiet" id="copy-talk-link" aria-live="polite" hidden>Copy link</button>
         </div>
         <label class="talk-permalink">Permanent link
           <input type="url" readonly value="{{ talk_url }}">
         </label>
-        <h1 id="talk-title">{{ page.title | escape }}</h1>
         {% assign speaker_scheme = page.speaker_url | slice: 0, 8 | downcase %}
         <p class="talk-speaker">{% if speaker_scheme == 'https://' %}<a href="{{ page.speaker_url | escape }}">{{ page.speaker | escape }}</a>{% else %}{{ page.speaker | escape }}{% endif %}{% if page.affiliation %} · {{ page.affiliation | escape }}{% endif %}</p>
         <p class="talk-meta"><time data-local-time datetime="{{ page.start | date_to_xmlschema }}"{% if page.end %} data-end="{{ page.end | date_to_xmlschema }}"{% endif %}>{{ page.start | date: '%s' | date: "%B %-d, %Y, %H:%M UTC" }}{% if page.end %} – {{ page.end | date: '%s' | date: "%B %-d, %Y, %H:%M UTC" }}{% endif %}</time></p>
