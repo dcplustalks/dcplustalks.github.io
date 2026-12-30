@@ -205,6 +205,7 @@
 
   function showFeatured(talk) {
     const hero = document.querySelector('.hero-copy');
+    const format = hero.querySelector('.hero-format');
     const label = el('p', '', 'overline');
     label.append(el('span'), 'Next talk');
     const actions = el('div', '', 'hero-actions');
@@ -219,6 +220,7 @@
     const series = el('p', 'DC Plus Talks is an online seminar on distributed computing and related fields.', 'hero-series');
     hero.replaceChildren(label, talkHeading(talk, 'h1'), el('p', byline(talk), 'hero-desc'),
       timeRange(talk, 'featured-time'), actions, series);
+    if (format) hero.append(format);
   }
 
   // The hero features the next talk, so the schedule beside it lists the talks after that one.

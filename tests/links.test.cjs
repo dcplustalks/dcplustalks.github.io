@@ -32,6 +32,16 @@ test('the homepage offers suggestions only in the main menu and Taking part', ()
   assert.match(home, /href="past-talks\.html" data-archive-link hidden/);
 });
 
+test('the homepage and speaker guide agree on the one-hour seminar format', () => {
+  const plainText = html => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').trim();
+  const format = main('index.html').match(/<p class="hero-format">([\s\S]*?)<\/p>/)?.[1];
+  assert.ok(format);
+  assert.equal(plainText(format), 'Monthly · Live on Zoom · 60 minutes including Q&A');
+  const timing = main('instructions-speakers.html').match(/<li><strong>Timing\.<\/strong>([\s\S]*?)<\/li>/)?.[1];
+  assert.ok(timing);
+  assert.match(plainText(timing), /60 minutes.*50 minutes for the talk and 10 minutes for questions/);
+});
+
 test('the month view lives on the homepage and Upcoming links to it', () => {
   const home = main('index.html');
   assert.equal(home.match(/data-calendar\b/g)?.length, 1);

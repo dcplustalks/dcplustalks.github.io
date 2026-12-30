@@ -91,7 +91,11 @@ h1,h2,h3,h4 {line-height: 1.12;}
 .hero h1 {font: 500 clamp(3.75rem, 5.85vw, 6rem)/.995 var(--display); letter-spacing: -.045em; margin: 1.35rem 0 1.2rem;}
 .hero h1 em {color: #bedad6; font-weight: 400;}
 .hero-desc {color: #cedeDF; max-width: 27rem; line-height: 1.6; font-size: 1.09rem;}
-.hero-format {margin: .75rem 0 0; color: #f3c4a4; font-size: .98rem;}
+.hero-format {margin: .75rem 0 0; color: #f3c4a4; font-size: .98rem; container-type: inline-size;}
+@container (max-width: 26em) {
+  .hero-format .format-divider {display: none;}
+  .hero-format .format-duration {display: block;}
+}
 .hero-actions {display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.8rem;}
 [data-archive-link] {margin-top: 1.5rem;}
 .button {font-size: .94rem; display: inline-flex; justify-content: center; align-items: center; padding: .66rem 1.28rem; min-height: 2.8rem; text-decoration: none; border: 1px solid; border-radius: .24rem; font-weight: 650; line-height: 1.45;}
