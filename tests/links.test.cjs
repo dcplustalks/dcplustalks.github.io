@@ -45,7 +45,21 @@ test('the month view lives on the homepage and Upcoming links to it', () => {
 test('the Contact page keeps the organizer credit separate from signup and suggestions', () => {
   const contact = main('credits.html');
   assert.doesNotMatch(contact, /suggest-talk\.html|Speaker suggestions|Talk announcements|#subscribe|#email-announcements/i);
-  assert.match(contact, /class="website-maintainer"[^>]*>.*Website Administrator and Maintainer.*<a href="https:\/\/[^"]+">[^<]+<\/a>/);
+});
+
+test('the website maintainer has an independent section and a single profile link', () => {
+  const contact = main('credits.html');
+  const section = id => contact.match(new RegExp(`<section[^>]*aria-labelledby="${id}"[^>]*>([\\s\\S]*?)</section>`))?.[1];
+  const organizers = section('organizers');
+  const maintainer = section('website-maintainer');
+  assert.ok(organizers && maintainer);
+  assert.doesNotMatch(organizers, /website-maintainer/);
+  assert.match(maintainer, /<h2[^>]*id="website-maintainer">Website Administrator and Maintainer<\/h2>/);
+  const profile = maintainer.match(/<a href="(https:\/\/[^"]+)">([^<]+)<\/a>/);
+  assert.ok(profile && new URL(profile[1]).hostname);
+  assert.match(maintainer, /<span>[^<]+<\/span>/);
+  assert.equal(contact.split(`href="${profile[1]}"`).length - 1, 1);
+  assert.ok(!organizers.includes(profile[2]));
 });
 
 test('the archive keeps YouTube in the footer and the audience guide retains both profiles', () => {
